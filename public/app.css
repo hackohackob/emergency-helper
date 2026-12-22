@@ -22,6 +22,10 @@ button:active{opacity:.75}
 textarea,input{font-family:inherit}
 :focus-visible{outline:3px solid #FFB81C;outline-offset:2px}
 @keyframes flDrawA{from{stroke-dashoffset:700}to{stroke-dashoffset:0}}
+@keyframes flSun{from{transform:rotate(-60.300deg)}}
+@keyframes flFill{from{stroke-dasharray:0 200}}
+@keyframes flDrive{from{transform:translateX(-310px)}}
+@keyframes flBlink{from{opacity:.5}to{opacity:.05}}
 @keyframes flUp{from{transform:translateY(80px)}to{transform:none}}
 @keyframes flSheet{from{transform:translateY(600px)}to{transform:none}}
 @keyframes flZoom{from{transform:scale(.35)}to{transform:none}}
