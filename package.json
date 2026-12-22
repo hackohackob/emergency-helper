@@ -1,0 +1,20 @@
+{
+  "name": "speshno",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/sofia-sans": "^5.3.1",
+    "@fontsource/sofia-sans-extra-condensed": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
