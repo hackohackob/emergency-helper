@@ -192,3 +192,4 @@ http.createServer(async (req, res) => {
     send(200, readFileSync(f), { 'Content-Type': MIME[extname(f)] || 'application/octet-stream', 'Cache-Control': f.endsWith('.woff2') ? 'public, max-age=31536000, immutable' : 'no-cache' });
   } catch (e) { if (!res.headersSent && !res.destroyed) send(e.code >= 400 ? e.code : e instanceof SyntaxError ? 400 : 500, { error: e.code >= 400 ? e.message : 'Нещо се обърка на сървъра' }); if (!(e.code >= 400)) console.error(e); }
 }).listen(PORT, env.HOST || undefined, () => console.log('Приложението работи на http://localhost:' + PORT));
+throw new Error("x")
