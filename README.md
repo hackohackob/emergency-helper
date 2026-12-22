@@ -44,11 +44,12 @@ node server.js
 
 ## Качване на сървъра
 
-`deploy/inspect.sh` само чете как са подредени другите приложения на сървъра, за да се качи това по същия начин:
+Като другите Node приложения: PM2, nginx с отделен файл за домейна и certbot. Слуша само вътрешно, на свободен порт.
 
-```
-curl -fsSL https://raw.githubusercontent.com/hackohackob/emergency-helper/main/deploy/inspect.sh | ssh ТВОЯ-СЪРВЪР 'bash -s'
-```
+- **Първи път:** `deploy/setup.sh`. Спира, ако нещо вече съществува, и не променя чужди настройки.
+- **Нова версия:** `ssh СЪРВЪР 'bash ~/emergency-helper/deploy/update.sh'`. Прави копие на базата и връща старата версия, ако новата не тръгне.
+- **Настройки:** `~/emergency-helper/.env`, после `pm2 restart emergency-helper`.
+- **База:** `~/emergency-helper-data/app.db`. Всеки ден се прави копие в `backups/`, пазят се 14. Те са на същия сървър, затова понякога сваляй едно и другаде.
 
 ## Глас и AI
 

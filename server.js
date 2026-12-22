@@ -1,6 +1,6 @@
 // Сървър на приложението. Само Node 22.13+, без други пакети.
 import http from 'node:http';
-import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import { dirname, join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
@@ -48,6 +48,13 @@ if (!meta('rev')) tx(() => {
 }
 
 for (const [k, v] of Object.entries(SEED.lists)) run('INSERT OR IGNORE INTO lists VALUES(?,?)', k, JSON.stringify(v));
+
+if (process.argv.includes('--init')) { db.close(); process.exit(0); } // само създава базата
+
+/* всеки ден копие на базата, пазят се последните 14 */
+const BACK = env.BACKUP_DIR || join(dirname(DB_FILE), 'backups'); mkdirSync(BACK, { recursive: true });
+function backup() { try { const f = join(BACK, 'app-' + new Date().toISOString().slice(0, 10) + '.db'); if (existsSync(f)) return; db.prepare('VACUUM INTO ?').run(f); readdirSync(BACK).filter(x => /^app-\d{4}-\d\d-\d\d\.db$/.test(x)).sort().slice(0, -14).forEach(x => unlinkSync(join(BACK, x))); } catch (e) { console.error('Копието на базата не стана:', e.message); } }
+backup(); setInterval(backup, 36e5).unref();
 
 class Bad extends Error { constructor(msg, code = 400) { super(msg); this.code = code; } }
 /* грешни опити: след limit заключва за 15 минути, после двойно */
@@ -184,4 +191,4 @@ http.createServer(async (req, res) => {
     let f = normalize(join(PUB, decodeURIComponent(url.pathname))); if (!f.startsWith(PUB)) throw new Bad('Няма такъв адрес', 404); if (!extname(f)) f = join(PUB, 'index.html'); if (!existsSync(f)) throw new Bad('Няма такъв файл', 404);
     send(200, readFileSync(f), { 'Content-Type': MIME[extname(f)] || 'application/octet-stream', 'Cache-Control': f.endsWith('.woff2') ? 'public, max-age=31536000, immutable' : 'no-cache' });
   } catch (e) { if (!res.headersSent && !res.destroyed) send(e.code >= 400 ? e.code : e instanceof SyntaxError ? 400 : 500, { error: e.code >= 400 ? e.message : 'Нещо се обърка на сървъра' }); if (!(e.code >= 400)) console.error(e); }
-}).listen(PORT, () => console.log('Приложението работи на http://localhost:' + PORT));
+}).listen(PORT, env.HOST || undefined, () => console.log('Приложението работи на http://localhost:' + PORT));

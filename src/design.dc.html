@@ -660,19 +660,20 @@ class Component extends DCLogic {
     const need = groups.flatMap(g => g.items.filter(x => SM[x.id]).map(x => ({...x,...SM[x.id],full:/^\d/.test(x.t) ? g.t+', '+x.t : x.t}))), left = need.filter(x => !x.ok), needN = left.length;
     /* задачи: коя смяна е сега. Около смяната гледа и графика на избрания човек */
     const T0 = now(), mm = T0.getHours()*60+T0.getMinutes(), V = d => me ? (st.sched[iso(d)]||{})[me.id] : '';
-    let shK0 = mm >= 450 && mm < 1170 ? 'D' : 'N', shD0 = mm < 450 ? plus(T0,-1) : T0;
-    if (mm >= 390 && mm < 450 && V(T0) === 'D' && V(plus(T0,-1)) !== 'N') { shK0 = 'D'; shD0 = T0; } else if (mm >= 450 && mm < 510 && V(plus(T0,-1)) === 'N' && V(T0) !== 'D') { shK0 = 'N'; shD0 = plus(T0,-1); }
-    else if (mm >= 1110 && mm < 1170 && V(T0) === 'N') shK0 = 'N'; else if (mm >= 1170 && mm < 1230 && V(T0) === 'D') shK0 = 'D';
-    const shK = st.tkSh || shK0, shD = shK === shK0 ? shD0 : shK === 'D' ? shD0 : mm < 450 ? plus(T0,-1) : T0, tkS = iso(shD)+shK, TM = st.marks[tkS] || {}, tkRows = LS[shK], tkAll = tkRows.length, tkDone = tkRows.filter(x => TM[x.id]).length;
+    /* дневна 8:00 до 20:00, нощна 19:30 до 8:00 */
+    let shK0 = mm >= 480 && mm < 1200 ? 'D' : 'N', shD0 = mm < 480 ? plus(T0,-1) : T0;
+    if (mm >= 420 && mm < 480 && V(T0) === 'D' && V(plus(T0,-1)) !== 'N') { shK0 = 'D'; shD0 = T0; } else if (mm >= 480 && mm < 540 && V(plus(T0,-1)) === 'N' && V(T0) !== 'D') { shK0 = 'N'; shD0 = plus(T0,-1); }
+    else if (mm >= 1110 && mm < 1200 && V(T0) === 'N') shK0 = 'N'; else if (mm >= 1200 && mm < 1260 && V(T0) === 'D') shK0 = 'D';
+    const shK = st.tkSh || shK0, shD = shK === shK0 ? shD0 : shK === 'D' ? shD0 : mm < 480 ? plus(T0,-1) : T0, tkS = iso(shD)+shK, TM = st.marks[tkS] || {}, tkRows = LS[shK], tkAll = tkRows.length, tkDone = tkRows.filter(x => TM[x.id]).length;
     const seg = (on,t,go) => ({t,on,go,bg:on?'#fff':'transparent',fg:on?'#0F2438':'inherit'}), hhmm = String(T0.getHours()).padStart(2,'0')+':'+String(T0.getMinutes()).padStart(2,'0');
     /* подреждане на списъците */
     const lk = st.ls, lr = LS[lk] || [], stk = lk === 'stock', setList = (k,L,o) => this.setState({lists:{...LS,[k]:L},...o}), moveTo = (i,to) => { if (to < 0 || to >= lr.length) return; const L = [...lr], [x] = L.splice(i,1); L.splice(to,0,x); setList(lk,L); };
     const F = st.sh && st.sh.m === 'row' ? st.sh.f : null, rowF = x => this.setState({sh:{...st.sh,f:{...F,...x}}}), opt = (on,t,go) => ({on,t,go,bg:on?'#0F2438':'#E1E9F0',fg:on?'#fff':'#0F2438'});
     const signs = [['how','Прием, документи'],['find','Апарати и лекарства'],['problems','Какво да направиш'],['stock',needN?'За зареждане: '+needN:'Какво липсва по шкафовете'],['tasks',(shK==='D'?'Дневна: ':'Нощна: ')+tkDone+' от '+tkAll+' готови'],['shift',me?'Твоите смени':'Кой е на работа днес'],['people','Лекар, отделения']];
     const val = (id,d) => (st.sched[iso(d)]||{})[id] || '.', td = now(), tk0 = iso(td), W = weekOf(st.wk), names = (w,d) => st.team.filter(x => val(x.id,d) === w).map(x => x.t).join(', ') || 'няма';
-    const lab = d => WD[(d.getDay()+6)%7]+' '+d.getDate(), early = td.getHours()*60+td.getMinutes() < 450;
-    let next = 'няма записана'; if (me) for (let k = 1; k < 45; k++) { const d = plus(td,k), w = val(me.id,d); if (w !== '.') { next = lab(d)+(w === 'D' ? ', дневна от 07:30' : ', нощна от 19:30'); break; } }
-    const status = m => early && val(m.id,plus(td,-1)) === 'N' ? 'Нощна до 07:30' : ({D:'Дневна до 19:30',N:'Нощна от 19:30','.':'Днес почиваш'})[val(m.id,td)];
+    const lab = d => WD[(d.getDay()+6)%7]+' '+d.getDate(), early = td.getHours()*60+td.getMinutes() < 480;
+    let next = 'няма записана'; if (me) for (let k = 1; k < 45; k++) { const d = plus(td,k), w = val(me.id,d); if (w !== '.') { next = lab(d)+(w === 'D' ? ', дневна от 08:00' : ', нощна от 19:30'); break; } }
+    const status = m => early && val(m.id,plus(td,-1)) === 'N' ? 'Нощна до 08:00' : ({D:'Дневна до 20:00',N:'Нощна от 19:30','.':'Днес почиваш'})[val(m.id,td)];
     const perF = x => this.setState({sh:{...st.sh,f:{...st.sh.f,...x}}}), who = st.team.find(x => x.id === st.pinFor), gate = st.pinFor === '*';
     const enter = id => ({me:id,scr:'home',open:'',q:'',pinFor:'',pin:''});
     const typed = n => { if (st.pin.length >= PINLEN || st.busy) return; const pin = st.pin+n, id = st.pinFor; this.setState({pin,toast:''}); if (pin.length < PINLEN) return;
@@ -733,7 +734,7 @@ class Component extends DCLogic {
       team:st.team.map(x => ({...x,go:x.ed&&!st.okd[x.id]?set({scr:'pin',pinFor:x.id,pin:''}):set({me:x.id,scr:x.ed?'home':'shift',open:'',q:''})})),
       wkL:W[0].getDate()+(W[0].getMonth() === W[6].getMonth() ? '' : ' '+MON[W[0].getMonth()])+' до '+W[6].getDate()+' '+MON[W[6].getMonth()], wkPrev:() => this.setState({wk:Math.max(-4,st.wk-1)}), wkNext:() => this.setState({wk:Math.min(12,st.wk+1)}),
       week:W.map(d => ({d:lab(d),a:names('D',d),b:names('N',d),bg:iso(d)===tk0?'#fff':'transparent',tag:iso(d)===tk0?'Днес':''})),
-      days:me?W.map(d => { const w = val(me.id,d), off = w === '.', t = iso(d) === tk0; return {d:lab(d),t:off?'':(w==='D'?'Дневна':'Нощна')+(t?', днес':''),w:off?(t?'Почивка, днес':'Почивка'):w==='D'?'07:30 до 19:30':'19:30 до 07:30',bg:off?'transparent':w==='N'?'#0F2438':'#0B7A53',fg:off?'#33475B':'#fff',h:off?'54px':'74px',p:off?'0':'14px'}; }):[],
+      days:me?W.map(d => { const w = val(me.id,d), off = w === '.', t = iso(d) === tk0; return {d:lab(d),t:off?'':(w==='D'?'Дневна':'Нощна')+(t?', днес':''),w:off?(t?'Почивка, днес':'Почивка'):w==='D'?'08:00 до 20:00':'19:30 до 08:00',bg:off?'transparent':w==='N'?'#0F2438':'#0B7A53',fg:off?'#33475B':'#fff',h:off?'54px':'74px',p:off?'0':'14px'}; }):[],
       gridDays:W.map((d,k) => ({a:WD[k],n:d.getDate(),c:iso(d)===tk0?'#0B7A53':'#33475B'})),
       grid:st.team.map(x => ({t:x.t,edit:set({sh:{m:'per',f:{...x,was:x.ed,pin:''}}}),cells:W.map(d => { const w = val(x.id,d), key = iso(d); return {t:w==='D'?'Д':w==='N'?'Н':'',l:x.t+', '+lab(d)+': '+({D:'дневна',N:'нощна','.':'почивка'})[w],bg:w==='D'?'#8FD8B9':w==='N'?'#0F2438':'#fff',fg:w==='N'?'#fff':'#0F2438',go:() => { const day = {...(st.sched[key]||{})}, y = ({'.':'D',D:'N',N:''})[w]; if (y) day[x.id] = y; else delete day[x.id]; this.setState({sched:{...st.sched,[key]:day}}); }}; })})),
       addPer:set({sh:{m:'per',f:{id:'',t:'',r:'',ed:false,pin:''}}}), setPerT:e => perF({t:e.target.value}), setPerR:e => perF({r:e.target.value}), setPerP:e => perF({pin:e.target.value.replace(/\D/g,'').slice(0,PINLEN)}), perEd:() => perF({ed:!S.f.ed}),
