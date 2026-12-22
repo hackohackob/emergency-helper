@@ -152,11 +152,10 @@ function limit(k, n) { const h = (aiUse.get(k) || []).filter(t => t > Date.now()
    Съобщенията на колеги за текущи проблеми не се броят, те не са писани като описания. */
 const EVERY = Math.max(1, +env.STYLE_EVERY || 5), written = () => all('SELECT json FROM entries ORDER BY ord').map(x => JSON.parse(x.json)).filter(e => !(e.s === 'problems' && e.tag));
 const fresh = l => { const seen = new Set(JSON.parse(meta('styleSeen') || '[]')); return l.filter(e => !seen.has(e.id)).length; };
-const style = () => ({ own: meta('styleOwn') || '', learned: meta('styleLearned') || '', left: Math.max(1, EVERY - fresh(written())), every: EVERY });
 let learning = null, lastTry = 0;
 function relearn() {
-  return learning ||= (async () => { const l = written(), before = meta('styleLearned') || ''; if (!l.length) throw new Bad('Още няма описания, от които да се учи');
-    const t = await learn({ entries: l, own: meta('styleOwn') || '', learned: before });
+  return learning ||= (async () => { const l = written(), before = meta('styleLearned') || ''; 
+    const t = await learn({ entries: l, learned: before });
     tx(() => { meta('styleLearned', t); meta('styleSeen', JSON.stringify(l.map(e => e.id))); log('AI', 'стил', 'научено', before, t); });
   })().finally(() => { learning = null; });
 }
@@ -164,10 +163,6 @@ function maybeLearn() { if (!env.ANTHROPIC_API_KEY || learning || Date.now() - l
 setTimeout(maybeLearn, 3000).unref(); setInterval(maybeLearn, 9e5).unref();
 
 const routes = {
-  'POST /api/style': (dev, m) => { mustEdit(dev, m.as); return style(); },
-  'POST /api/style/save': (dev, m) => { mustEdit(dev, m.as); const own = S(m.own, 4000).trim(), old = meta('styleOwn') || ''; if (own !== old) tx(() => { meta('styleOwn', own); log(m.as, 'стил', 'указания', old, own); }); return style(); },
-  'POST /api/style/learn': async (dev, m) => { mustEdit(dev, m.as); if (!env.ANTHROPIC_API_KEY) throw new Bad('AI още не е включен на сървъра.', 503); limit('s:' + dev, 10)();
-    try { await relearn(); } catch (e) { if (e instanceof Bad) throw e; console.error('Стилът не се обнови:', e.message); throw new Bad('AI не отговори. Пробвай пак.', 502); } return style(); },
   'POST /api/pin': (dev, m) => {
     const p = one('SELECT * FROM people WHERE id=? AND ed=1 AND gone=0', String(m.id)); if (!p) throw new Bad('Няма такъв редактор', 404);
     const done = guard('pin:' + p.id, 5), ok = same(String(m.pin), p.pin); done(ok); if (!ok) throw new Bad('Грешен ПИН', 403);
@@ -189,7 +184,7 @@ const routes = {
     mustEdit(dev, m.as); if (!env.ANTHROPIC_API_KEY) throw new Bad('AI още не е включен на сървъра. Можеш да добавиш на ръка.', 503);
     const h = (aiUse.get(dev) || []).filter(t => t > Date.now() - 36e5); if (h.length >= 40) throw new Bad('Твърде много заявки към AI. Пробвай след малко.', 429); aiUse.set(dev, [...h, Date.now()]);
     const text = S(m.text, 8000).trim(); if (!text) throw new Bad('Няма текст'); const d = data(dev);
-    return propose({ text, id: String(m.id || ''), section: m.section, entries: d.entries, contacts: d.support.map(x => x.t), style: style() });
+    return propose({ text, id: String(m.id || ''), section: m.section, entries: d.entries, contacts: d.support.map(x => x.t), style: meta('styleLearned') || '' });
   },
   /* пита всеки с кода на отделението; нищо не се записва */
   'POST /api/ask': async (dev, m) => {
