@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, ord REAL, json TEXT NOT 
 CREATE TABLE IF NOT EXISTS contacts(id TEXT PRIMARY KEY, ord REAL, json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS people(id TEXT PRIMARY KEY, ord REAL, name TEXT NOT NULL, role TEXT, ed INTEGER NOT NULL DEFAULT 0, pin TEXT);
 CREATE TABLE IF NOT EXISTS shifts(day TEXT, person TEXT, v TEXT, PRIMARY KEY(day, person));
+CREATE TABLE IF NOT EXISTS lists(k TEXT PRIMARY KEY, json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS marks(scope TEXT, item TEXT, json TEXT NOT NULL, PRIMARY KEY(scope, item));
 CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, mime TEXT, data BLOB, at TEXT);
 CREATE TABLE IF NOT EXISTS devices(token TEXT PRIMARY KEY, at TEXT);
 CREATE TABLE IF NOT EXISTS approvals(device TEXT REFERENCES devices(token) ON DELETE CASCADE, person TEXT REFERENCES people(id) ON DELETE CASCADE, at TEXT, PRIMARY KEY(device, person));
@@ -45,6 +47,8 @@ if (!meta('rev')) tx(() => {
   if (/^\d{6}$/.test(env.DEPT_CODE || '') && !same(env.DEPT_CODE, meta('code'))) { meta('code', hash(env.DEPT_CODE)); run('DELETE FROM devices'); console.log('Кодът на отделението е сменен. Всички телефони го въвеждат наново.'); }
 }
 
+for (const [k, v] of Object.entries(SEED.lists)) run('INSERT OR IGNORE INTO lists VALUES(?,?)', k, JSON.stringify(v));
+
 class Bad extends Error { constructor(msg, code = 400) { super(msg); this.code = code; } }
 /* грешни опити: след limit заключва за 15 минути, после двойно */
 function guard(k, limit) { const f = one('SELECT * FROM fails WHERE k=?', k); if (f && f.until > Date.now()) throw new Bad('Твърде много грешни опити. Пробвай след ' + Math.ceil((f.until - Date.now()) / 60000) + ' мин.', 429);
@@ -67,12 +71,17 @@ function entry(e) {
   if (!ID.test(e?.id || '') || !['how', 'find', 'problems'].includes(e.s) || !S(e.t, 200).trim()) throw new Bad('Невалидно описание');
   return { id: e.id, s: e.s, t: S(e.t, 200).trim(), sum: S(e.sum, 300).trim(), ...(e.tag && e.s === 'problems' ? { tag: 'Сега' } : {}), ...(e.flag ? { flag: true } : {}), b: (Array.isArray(e.b) ? e.b : []).slice(0, 80).map(block).filter(Boolean) };
 }
+const SCOPE = /^(stock|\d{4}-\d\d-\d\d[DN])$/;
+const row = x => { if (!ID.test(x?.id || '') || !S(x.t, 120).trim()) throw new Bad('Невалиден ред'); return { id: x.id, ...(x.g ? { g: true } : {}), t: S(x.t, 120).trim() }; };
+const mark = (scope, v) => scope === 'stock' ? { n: Math.max(1, Math.min(99, Math.round(+v.n) || 1)), ...(v.ok ? { ok: true } : {}) } : { by: S(v.by, 80), at: /^\d\d:\d\d$/.test(v.at) ? v.at : '' };
 const log = (person, what, key, before, after) => run('INSERT INTO history(at,person,what,key,before,after) VALUES(?,?,?,?,?,?)', nowIso(), person, what, key, before ?? null, after ?? null);
 
 function data(dev) {
   const from = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10), sched = {};
   for (const x of all('SELECT * FROM shifts WHERE day>=?', from)) (sched[x.day] ||= {})[x.person] = x.v;
-  return { rev: +meta('rev'), entries: all('SELECT json FROM entries ORDER BY ord').map(x => JSON.parse(x.json)), support: all('SELECT json FROM contacts ORDER BY ord').map(x => JSON.parse(x.json)),
+  const marks = {}, since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  for (const x of all("SELECT * FROM marks WHERE scope='stock' OR scope>=?", since)) (marks[x.scope] ||= {})[x.item] = JSON.parse(x.json);
+  return { rev: +meta('rev'), marks, lists: Object.fromEntries(all('SELECT * FROM lists').map(x => [x.k, JSON.parse(x.json)])), entries: all('SELECT json FROM entries ORDER BY ord').map(x => JSON.parse(x.json)), support: all('SELECT json FROM contacts ORDER BY ord').map(x => JSON.parse(x.json)),
     team: all('SELECT id,name,role,ed FROM people ORDER BY ord').map(x => ({ id: x.id, t: x.name, r: x.role || '', ed: !!x.ed })), sched, okd: Object.fromEntries(all('SELECT person FROM approvals WHERE device=?', dev).map(x => [x.person, true])), ai: !!env.ANTHROPIC_API_KEY };
 }
 const editor = (dev, id) => !!one('SELECT 1 x FROM approvals a JOIN people p ON p.id=a.person WHERE a.device=? AND a.person=? AND p.ed=1', dev, id || '');
@@ -91,13 +100,22 @@ function sync(dev, m) {
       if (old) run('UPDATE entries SET json=? WHERE id=?', j, e.id); else run('INSERT INTO entries VALUES(?,?,?)', e.id, (one('SELECT min(ord) o FROM entries').o ?? 0) - 1, j);
       log(who, 'описание', e.id, old?.json, j);
     }
-    const rest = m.entries?.del?.length || m.contacts || m.sched; if (rest && !ed) throw new Bad('Само редактор може да променя', 403);
+    const rest = m.entries?.del?.length || m.contacts || m.sched || m.lists; if (rest && !ed) throw new Bad('Само редактор може да променя', 403);
     for (const id of m.entries?.del || []) { const old = one('SELECT json FROM entries WHERE id=?', String(id)); if (old) { run('DELETE FROM entries WHERE id=?', String(id)); log(who, 'описание', String(id), old.json); } }
     for (const x of m.contacts?.put || []) {
       if (!ID.test(x?.id || '') || !S(x.t, 100).trim()) throw new Bad('Невалиден телефон'); const old = one('SELECT json FROM contacts WHERE id=?', x.id), j = JSON.stringify({ id: x.id, t: S(x.t, 100).trim(), d: S(x.d, 200).trim(), tel: S(x.tel, 40).replace(/[^\d+*#,() /-]/g, '').trim() });
       if (old) run('UPDATE contacts SET json=? WHERE id=?', j, x.id); else run('INSERT INTO contacts VALUES(?,?,?)', x.id, (one('SELECT max(ord) o FROM contacts').o ?? 0) + 1, j); log(who, 'телефон', x.id, old?.json, j);
     }
     for (const id of m.contacts?.del || []) { const old = one('SELECT json FROM contacts WHERE id=?', String(id)); run('DELETE FROM contacts WHERE id=?', String(id)); log(who, 'телефон', String(id), old?.json); }
+    for (const [k, v] of Object.entries(m.lists || {})) {
+      const old = one('SELECT json FROM lists WHERE k=?', k); if (!old || !Array.isArray(v)) throw new Bad('Непознат списък'); const j = JSON.stringify(v.slice(0, 400).map(row));
+      run('UPDATE lists SET json=? WHERE k=?', j, k); log(who, 'списък', k, old.json, j);
+    }
+    for (const [scope, item, v] of (m.marks || []).slice(0, 500)) { // отмята всеки
+      if (!SCOPE.test(scope) || !ID.test(item)) throw new Bad('Невалидна отметка'); const old = one('SELECT json FROM marks WHERE scope=? AND item=?', scope, item), j = v ? JSON.stringify(mark(scope, v)) : null;
+      if (j) run('INSERT INTO marks VALUES(?,?,?) ON CONFLICT(scope,item) DO UPDATE SET json=excluded.json', scope, item, j); else run('DELETE FROM marks WHERE scope=? AND item=?', scope, item);
+      if (scope !== 'stock') log(S(m.as, 40) || 'колега', 'задача', scope + ' ' + item, old?.json, j);
+    }
     for (const [day, person, v] of m.sched || []) {
       if (!/^\d{4}-\d\d-\d\d$/.test(day) || !one('SELECT 1 x FROM people WHERE id=?', String(person))) continue; const old = one('SELECT v FROM shifts WHERE day=? AND person=?', day, person);
       if (v === 'D' || v === 'N') run('INSERT INTO shifts VALUES(?,?,?) ON CONFLICT(day,person) DO UPDATE SET v=excluded.v', day, person, v); else run('DELETE FROM shifts WHERE day=? AND person=?', day, person);

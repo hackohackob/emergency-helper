@@ -7,7 +7,7 @@ async function call(path, opt = {}) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Fail(j.error || 'Нещо се обърка. Пробвай пак.', r.status); return j;
 }
 const post = (path, d) => call(path, { method: 'POST', body: JSON.stringify(d), headers: { 'Content-Type': 'application/json' } });
-const pick = d => ({ entries: d.entries, support: d.support, team: d.team, sched: d.sched, okd: d.okd });
+const pick = d => ({ entries: d.entries, support: d.support, team: d.team, sched: d.sched, okd: d.okd, lists: d.lists, marks: d.marks });
 
 export const api = window.ED_APP = {
   data: null, gate: false, queue: get('queue', []), busy: false, me: get('me', ''),
@@ -15,12 +15,12 @@ export const api = window.ED_APP = {
     try { this.data = await call('/api/data'); put('data', this.data); }
     catch (e) { if (e.code === 401) { this.gate = true; put('data', null); this.queue = []; put('queue', []); } else { this.data = get('data', null); if (!this.data) throw e; this.offline = true; } }
   },
-  start() { if (!this.data) return { scr: 'pin', pinFor: '*', entries: [], support: [], team: [], sched: {}, okd: {} }; const me = this.data.team.some(x => x.id === this.me) ? this.me : ''; return { ...pick(this.data), me }; },
+  start() { if (!this.data) return { scr: 'pin', pinFor: '*', entries: [], support: [], team: [], sched: {}, okd: {}, lists: { stock: [], D: [], N: [] }, marks: {} }; const me = this.data.team.some(x => x.id === this.me) ? this.me : ''; return { ...pick(this.data), me }; },
   attach(c) { this.c = c; this.mark(c.state); this.offer(); setInterval(() => { if (!document.hidden) this.poll(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) this.poll(); }); addEventListener('online', () => this.poll()); if (this.offline) c.say('Няма интернет. Виждаш последното запазено.'); this.flush(); },
   /* инсталиране: Android и компютър дават бутон, при iPhone става от Споделяне */
   install() { const p = this.ask; if (!p) return; p.prompt(); p.userChoice.then(x => { this.ask = null; this.c.setState({ inst: '' }); if (x.outcome === 'accepted') this.c.say('Инсталирано'); }); },
   offer() { if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return; if (this.ask) this.c?.setState({ inst: 'btn' }); else if (/iPhone|iPad/.test(navigator.userAgent)) this.c?.setState({ inst: 'ios' }); },
-  mark(s) { this.E = s.entries; this.C = s.support; this.D = s.sched; },
+  mark(s) { this.E = s.entries; this.C = s.support; this.D = s.sched; this.L0 = s.lists; this.M = s.marks; },
   /* всяка промяна на екрана се праща към сървъра */
   changed(c) {
     const s = c.state; if (s.me !== this.me) { this.me = s.me; put('me', s.me); }
@@ -28,7 +28,10 @@ export const api = window.ED_APP = {
     const cmp = (a, b) => { const old = new Map(a.map(x => [x.id, x])), ids = new Set(b.map(x => x.id)); return { put: b.filter(x => old.get(x.id) !== x), del: a.filter(x => !ids.has(x.id)).map(x => x.id) }; };
     if (s.entries !== this.E) { const x = cmp(this.E, s.entries); if (x.put.length || x.del.length) m.entries = { put: x.put.map(e => ({ e })), del: x.del }; }
     if (s.support !== this.C) { const x = cmp(this.C, s.support); if (x.put.length || x.del.length) m.contacts = x; }
-    if (s.sched !== this.D) { const x = []; for (const day of new Set([...Object.keys(this.D), ...Object.keys(s.sched)])) { const a = this.D[day] || {}, b = s.sched[day] || {}; if (a !== b) for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) if (a[p] !== b[p]) x.push([day, p, b[p] || '']); } if (x.length) m.sched = x; }
+    const two = (A, B, none) => { const x = []; for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) { const a = A[k] || {}, b = B[k] || {}; if (a !== b) for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) if (a[p] !== b[p]) x.push([k, p, b[p] || none]); } return x; };
+    if (s.sched !== this.D) { const x = two(this.D, s.sched, ''); if (x.length) m.sched = x; }
+    if (s.marks !== this.M) { const x = two(this.M, s.marks, null); if (x.length) m.marks = x; }
+    if (s.lists !== this.L0) { const x = {}; for (const k in s.lists) if (s.lists[k] !== this.L0[k]) x[k] = s.lists[k]; if (Object.keys(x).length) m.lists = x; }
     this.mark(s); if (Object.keys(m).length) { this.queue.push({ ...m, as: s.me }); put('queue', this.queue); this.flush(); }
   },
   async flush() {

@@ -55,18 +55,20 @@ textarea,input{font-family:inherit}
 
 <sc-if value="{{ showSigns }}" hint-placeholder-val="{{ true }}">
 <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 14px">
-  <div style="position: relative; background: #0F2438; border-radius: 20px; height: 330px; overflow: hidden; color: #fff; flex-shrink: 0">
-    <svg width="358" height="330" viewBox="0 0 358 330" fill="none" stroke-width="10" stroke-linejoin="round" aria-hidden="true" style="position: absolute; inset: 0">
-      <path d="M82 -10V17Q82 33 98 33H118" stroke="#5B93FF" stroke-dasharray="700" style="animation: flDrawA .8s ease-out"></path>
-      <path d="M65 -10V83Q65 99 81 99H118" stroke="#FF8A3D" stroke-dasharray="700" style="animation: flDrawA 1.1s ease-out"></path>
-      <path d="M48 -10V149Q48 165 64 165H118" stroke="#FF6B78" stroke-dasharray="700" style="animation: flDrawA 1.4s ease-out"></path>
-      <path d="M31 -10V215Q31 231 47 231H118" stroke="#36C78F" stroke-dasharray="700" style="animation: flDrawA 1.7s ease-out"></path>
-      <path d="M14 -10V281Q14 297 30 297H118" stroke="#C4A5FF" stroke-dasharray="700" style="animation: flDrawA 2s ease-out"></path>
+  <div style="position: relative; background: #0F2438; border-radius: 20px; height: 406px; overflow: hidden; color: #fff; flex-shrink: 0">
+    <svg width="358" height="406" viewBox="0 0 358 406" fill="none" stroke-width="8" stroke-linejoin="round" aria-hidden="true" style="position: absolute; inset: 0">
+      <path d="M92 -10V13Q92 29 108 29H124" stroke="#5B93FF" stroke-dasharray="800" style="animation: flDrawA 0.7s ease-out"></path>
+      <path d="M79 -10V71Q79 87 95 87H124" stroke="#FF8A3D" stroke-dasharray="800" style="animation: flDrawA 0.9s ease-out"></path>
+      <path d="M66 -10V129Q66 145 82 145H124" stroke="#FF6B78" stroke-dasharray="800" style="animation: flDrawA 1.1s ease-out"></path>
+      <path d="M53 -10V187Q53 203 69 203H124" stroke="#FFC933" stroke-dasharray="800" style="animation: flDrawA 1.3s ease-out"></path>
+      <path d="M40 -10V245Q40 261 56 261H124" stroke="#4FD0DC" stroke-dasharray="800" style="animation: flDrawA 1.5s ease-out"></path>
+      <path d="M27 -10V303Q27 319 43 319H124" stroke="#36C78F" stroke-dasharray="800" style="animation: flDrawA 1.7s ease-out"></path>
+      <path d="M14 -10V361Q14 377 30 377H124" stroke="#C4A5FF" stroke-dasharray="800" style="animation: flDrawA 1.9s ease-out"></path>
     </svg>
-    <div style="position: absolute; inset: 0; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr))">
-      <sc-for list="{{ signs }}" as="s" hint-placeholder-count="5">
-        <button onClick="{{ s.go }}" style="padding-left: 130px; padding-right: 12px; display: flex; flex-direction: column; justify-content: center">
-          <span style="font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 700; font-size: 32px; line-height: 1">{{ s.t }}</span>
+    <div style="position: absolute; inset: 0; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr))">
+      <sc-for list="{{ signs }}" as="s" hint-placeholder-count="7">
+        <button onClick="{{ s.go }}" style="padding-left: 136px; padding-right: 12px; display: flex; flex-direction: column; justify-content: center">
+          <span style="font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 700; font-size: 29px; line-height: 1">{{ s.t }}</span>
           <span style="font-size: 15px; color: #C3D0DC">{{ s.d }}</span>
         </button>
       </sc-for>
@@ -239,6 +241,45 @@ textarea,input{font-family:inherit}
   </div>
 </div>
 </sc-if>
+<sc-if value="{{ isStock }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="background: #FFC933; padding: 14px 16px 12px"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><h1 style="margin: 0; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 800; font-size: 42px; line-height: 1.1">Зареждане</h1><sc-if value="{{ canEdit }}" hint-placeholder-val="{{ false }}"><button onClick="{{ editStock }}" aria-label="Промени списъка" style="width: 46px; height: 46px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"></path></svg></button></sc-if></div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(15,36,56,.16); border-radius: 12px; padding: 4px"><sc-for list="{{ stTabs }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.go }}" aria-pressed="{{ x.on }}" style="height: 44px; border-radius: 9px; background: {{ x.bg }}; color: {{ x.fg }}; font-weight: 700; text-align: center">{{ x.t }}</button></sc-for></div></div>
+  <sc-if value="{{ stAll }}" hint-placeholder-val="{{ true }}">
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 12px 20px">
+    <p style="margin: 0 4px 12px; font-size: 16px; color: #33475B">Мини през списъка и докосни това, което трябва да се зареди.</p>
+    <sc-for list="{{ stGroups }}" as="g" hint-placeholder-count="5"><div style="margin-bottom: 16px"><h2 style="margin: 0 4px 7px; font-size: 18px; font-weight: 700">{{ g.t }}</h2><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px"><sc-for list="{{ g.items }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.go }}" aria-pressed="{{ x.on }}" style="min-height: 52px; border-radius: 12px; background: {{ x.bg }}; border: 2px solid {{ x.bd }}; box-sizing: border-box; padding: 5px 10px 5px 12px; font-weight: 600; line-height: 1.15; display: flex; align-items: center; justify-content: space-between; gap: 6px; transition: background .15s"><span style="min-width: 0; overflow-wrap: anywhere">{{ x.t }}</span><sc-if value="{{ x.on }}" hint-placeholder-val="{{ false }}"><span style="background: #0F2438; color: #fff; border-radius: 6px; padding: 3px 7px; font-size: 14px; font-weight: 700; flex-shrink: 0">липсва</span></sc-if></button></sc-for></div></div></sc-for>
+  </div>
+  </sc-if>
+  <sc-if value="{{ stNeed }}" hint-placeholder-val="{{ false }}">
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 12px 20px; display: flex; flex-direction: column; gap: 7px">
+    <sc-if value="{{ stEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 4px; font-size: 18px">Нищо не е отбелязано. Първо мини през списъка в „Провери“.</p></sc-if>
+    <sc-for list="{{ stList }}" as="x" hint-placeholder-count="5"><div style="background: {{ x.bg }}; border-radius: 14px; min-height: 62px; padding: 4px 6px 4px 4px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; flex-shrink: 0"><button onClick="{{ x.go }}" aria-pressed="{{ x.ok }}" style="flex: 1; min-width: 0; min-height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 8px"><span style="width: 30px; height: 30px; border-radius: 8px; box-sizing: border-box; border: 2.5px solid {{ x.bc }}; background: {{ x.cb }}; flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ x.ck }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"></path></svg></span><b style="font-size: 18px; line-height: 1.15; color: {{ x.c }}; text-decoration: {{ x.td }}">{{ x.t }}</b></button><sc-if value="{{ x.open }}" hint-placeholder-val="{{ true }}"><button onClick="{{ x.less }}" aria-label="По-малко" style="width: 44px; height: 46px; border-radius: 10px; background: #EDF2F6; font-size: 24px; font-weight: 700; text-align: center">−</button></sc-if><b style="min-width: 26px; text-align: center; font-size: 19px; color: {{ x.c }}">{{ x.n }}</b><sc-if value="{{ x.open }}" hint-placeholder-val="{{ true }}"><button onClick="{{ x.more }}" aria-label="Повече" style="width: 44px; height: 46px; border-radius: 10px; background: #EDF2F6; font-size: 24px; font-weight: 700; text-align: center">+</button></sc-if></div></sc-for>
+    <sc-if value="{{ stAny }}" hint-placeholder-val="{{ true }}"><button onClick="{{ stClear }}" style="margin-top: 8px; height: 54px; flex-shrink: 0; border-radius: 12px; background: {{ stCB }}; color: {{ stCF }}; font-weight: 700; text-align: center">{{ stCT }}</button></sc-if>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ isTasks }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="background: #0E6E7A; color: #fff; padding: 14px 16px 14px"><div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 800; font-size: 42px; line-height: 1.1">Задачи за смяната</h1><sc-if value="{{ canEdit }}" hint-placeholder-val="{{ false }}"><button onClick="{{ editTasks }}" aria-label="Промени списъка" style="width: 46px; height: 46px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"></path></svg></button></sc-if></div><div style="margin: 0 0 10px">{{ tkL }}</div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(15,36,56,.16); border-radius: 12px; padding: 4px"><sc-for list="{{ tkTabs }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.go }}" aria-pressed="{{ x.on }}" style="height: 44px; border-radius: 9px; background: {{ x.bg }}; color: {{ x.fg }}; font-weight: 700; text-align: center">{{ x.t }}</button></sc-for></div>
+    <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px"><span style="flex: 1; height: 12px; border-radius: 6px; background: rgba(15,36,56,.35); overflow: hidden"><span style="display: block; height: 12px; border-radius: 6px; background: #FFC933; width: {{ tkP }}; transition: width .35s cubic-bezier(.3,1.2,.5,1)"></span></span><b>{{ tkC }}</b></div></div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 12px 20px; display: flex; flex-direction: column; gap: 7px">
+    <sc-for list="{{ tkList }}" as="x" hint-placeholder-count="5"><button onClick="{{ x.go }}" aria-pressed="{{ x.ok }}" style="background: {{ x.bg }}; border-radius: 14px; min-height: 66px; padding: 8px 14px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; flex-shrink: 0"><span style="width: 32px; height: 32px; border-radius: 9px; box-sizing: border-box; border: 2.5px solid #0E6E7A; background: {{ x.cb }}; flex-shrink: 0; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ x.ck }}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"></path></svg></span><span><b style="font-size: 19px; line-height: 1.2">{{ x.t }}</b><sc-if value="{{ x.by }}" hint-placeholder-val="{{ false }}"><br><span style="font-size: 15px; color: #33475B">{{ x.by }}</span></sc-if></span></button></sc-for>
+    <sc-if value="{{ tkEmpty }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 4px">Няма задачи за тази смяна. Редактор може да ги добави.</p></sc-if>
+  </div>
+</div>
+</sc-if>
+<sc-if value="{{ isLst }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="background: {{ lsB }}; color: {{ lsF }}; padding: 14px 16px 12px"><div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 800; font-size: 38px; line-height: 1.1">{{ lsT }}</h1><button onClick="{{ lsDone }}" style="min-height: 46px; border-radius: 10px; background: #fff; color: #0F2438; font-weight: 700; padding: 0 16px">Готово</button></div>
+    <sc-if value="{{ lsSeg }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(15,36,56,.16); border-radius: 12px; padding: 4px"><sc-for list="{{ tkTabs }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.go }}" aria-pressed="{{ x.on }}" style="height: 44px; border-radius: 9px; background: {{ x.bg }}; color: {{ x.fg }}; font-weight: 700; text-align: center">{{ x.t }}</button></sc-for></div></div></sc-if></div>
+  <div data-rows style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 12px 20px">
+    <p style="margin: 0 4px 10px; font-size: 16px; color: #33475B">Дръпни за чертичките, за да преместиш. Докосни името, за да го промениш.</p>
+    <sc-for list="{{ lsRows }}" as="x" hint-placeholder-count="6"><div style="height: 54px; margin-bottom: 6px; border-radius: 12px; background: {{ x.bg }}; display: flex; align-items: center; position: relative; z-index: {{ x.z }}; transform: translateY({{ x.y }}); transition: {{ x.tr }}; box-shadow: {{ x.sh }}"><button onClick="{{ x.edit }}" style="flex: 1; min-width: 0; height: 54px; padding: 0 8px 0 14px; font-weight: {{ x.w }}; font-size: {{ x.fs }}; line-height: 1.15; overflow: hidden">{{ x.t }}</button><button onPointerDown="{{ x.grab }}" onKeyDown="{{ x.key }}" aria-label="{{ x.l }}" style="width: 54px; height: 54px; touch-action: none; user-select: none; cursor: grab; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" stroke="#33475B" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg></button></div></sc-for>
+    <div style="display: flex; gap: 8px; margin-top: 12px"><button onClick="{{ lsAdd }}" style="flex: 1.4; height: 52px; border-radius: 12px; background: #0F2438; color: #fff; font-weight: 700; text-align: center">{{ lsAT }}</button><sc-if value="{{ lsStock }}" hint-placeholder-val="{{ false }}"><button onClick="{{ lsAddG }}" style="flex: 1; height: 52px; border-radius: 12px; background: #D5DFE8; font-weight: 700; text-align: center">Добави група</button></sc-if></div>
+  </div>
+</div>
+</sc-if>
 <sc-if value="{{ isSched }}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
   <div style="background: #0B7A53; color: #fff; padding: 20px 16px 10px"><div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-family: 'Sofia Sans Extra Condensed', sans-serif; font-weight: 800; font-size: 42px; line-height: 1">График</h1><button onClick="{{ goShift }}" style="min-height: 46px; border-radius: 10px; background: #fff; color: #0F2438; font-weight: 700; padding: 0 16px">Готово</button></div><div style="display: flex; align-items: center; justify-content: space-between; margin: 0 -8px"><button onClick="{{ wkPrev }}" aria-label="Предишна седмица" style="width: 48px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"></path></svg></button><b style="font-size: 18px">{{ wkL }}</b><button onClick="{{ wkNext }}" aria-label="Следваща седмица" style="width: 48px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"></path></svg></button></div></div>
@@ -309,6 +350,12 @@ textarea,input{font-family:inherit}
     <sc-if value="{{ sheet.dict }}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px"><button onClick="{{ again }}" style="height: 56px; border-radius: 14px; background: #E1E9F0; font-weight: 700; text-align: center">Наново</button><button onClick="{{ send }}" style="height: 56px; border-radius: 14px; background: #FFB81C; font-weight: 700; font-size: 18px; text-align: center">Подготви промяната</button></div></sc-if>
     <sc-if value="{{ sheet.rep }}" hint-placeholder-val="{{ false }}"><label style="position: relative; min-height: 52px; border-radius: 14px; background: #E1E9F0; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; padding: 6px"><sc-if value="{{ sheet.img }}" hint-placeholder-val="{{ false }}"><img src="{{ sheet.img }}" alt="" style="width: 84px; height: 63px; object-fit: cover; border-radius: 8px"></sc-if>{{ sheet.imgT }}<input type="file" accept="image/*" aria-label="Снимка на проблема" onChange="{{ repPic }}" style="position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer"></label><button onClick="{{ sendReport }}" style="height: 56px; border-radius: 14px; background: #D7263D; color: #fff; font-weight: 700; font-size: 18px; text-align: center">Съобщи</button></sc-if>
   </sc-if>
+  <sc-if value="{{ sheet.row }}" hint-placeholder-val="{{ false }}">
+    <label style="background: #EDF2F6; border-radius: 12px; padding: 8px 14px; font-size: 14px; color: #33475B">{{ sheet.rl }}<input value="{{ sheet.rt }}" onChange="{{ setRow }}" placeholder="{{ sheet.rp }}" style="display: block; width: 100%; box-sizing: border-box; border: 0; padding: 4px 0; font-size: 19px; font-weight: 700; color: #0F2438; background: transparent"></label>
+    <sc-if value="{{ sheet.ropts }}" hint-placeholder-val="{{ false }}"><div style="font-size: 16px; font-weight: 700">{{ sheet.rq }}</div><div style="display: flex; flex-wrap: wrap; gap: 7px; margin-top: -6px"><sc-for list="{{ sheet.ropts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.go }}" aria-pressed="{{ o.on }}" style="min-height: 46px; padding: 0 14px; border-radius: 10px; background: {{ o.bg }}; color: {{ o.fg }}; font-weight: 700">{{ o.t }}</button></sc-for></div></sc-if>
+    <button onClick="{{ saveRow }}" style="height: 56px; border-radius: 14px; background: #0B7A53; color: #fff; font-weight: 700; font-size: 18px; text-align: center">Запази</button>
+    <sc-if value="{{ sheet.rold }}" hint-placeholder-val="{{ false }}"><button onClick="{{ delRow }}" style="height: 46px; color: #B01C30; font-weight: 700; text-align: center">Изтрий</button></sc-if>
+  </sc-if>
   <sc-if value="{{ sheet.per }}" hint-placeholder-val="{{ false }}">
     <label style="background: #EDF2F6; border-radius: 12px; padding: 8px 14px; font-size: 14px; color: #33475B">Име<input value="{{ sheet.pn }}" onChange="{{ setPerT }}" placeholder="Мария Петрова" style="display: block; width: 100%; box-sizing: border-box; border: 0; padding: 4px 0; font-size: 19px; font-weight: 700; color: #0F2438; background: transparent"></label>
     <label style="background: #EDF2F6; border-radius: 12px; padding: 8px 14px; font-size: 14px; color: #33475B">Длъжност<input value="{{ sheet.pr }}" onChange="{{ setPerR }}" placeholder="Мед. сестра" style="display: block; width: 100%; box-sizing: border-box; border: 0; padding: 4px 0; font-size: 19px; font-weight: 700; color: #0F2438; background: transparent"></label>
@@ -375,7 +422,7 @@ textarea,input{font-family:inherit}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["home","how","find","problems","search","picture","editor","add","edit","palette","drag","record","change","new","shift","settings","pin","sched"],"default":"home"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["home","how","find","problems","search","picture","editor","add","edit","palette","drag","record","change","new","shift","settings","pin","sched","stock","load","tasks","lst"],"default":"home"},"$preview":{"width":390,"height":844}}'>
 /* в приложението данните идват от сървъра; в прототипа са примерни */
 const API = typeof window !== 'undefined' && window.ED_APP || null;
 const PIC = {card:'/_blob/a06a6898b8241c44bc6222aa7a19bcc8',cabinet:'/_blob/b6399a1c043ae998d8683401560b6e49',band:'/_blob/87009f294cd2b8f81c0c762b5425b375',printer:'/_blob/5cf467f89c5efbd0715d43ad93f565e5',drawer:'/_blob/68a07adf728dc68fb2a43655010a2a32'};
@@ -423,6 +470,10 @@ const plus = (d,k) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);
 const weekOf = w => { const d = now(); return Array.from({length:7},(x,k) => plus(d,k-(d.getDay()+6)%7+w*7)); };
 const SCHED = {}; [0,1].forEach(w => weekOf(w).forEach((d,k) => { SCHED[iso(d)] = Object.fromEntries(TEAM0.filter(x => x[3][k] !== '.').map(x => [x[0],x[3][k]])); }));
 const PINLEN = 6;
+/* списъци: зареждане (g е заглавие на група) и задължителни задачи за дневна и нощна */
+const LISTS = {stock:[{id:'z0',g:true,t:'Банки'},{id:'z1',t:'500 мл'},{id:'z2',t:'100 мл'},{id:'z3',g:true,t:'Спринцовки'},{id:'z4',t:'2 мл'},{id:'z5',t:'5 мл'},{id:'z6',t:'10 мл'},{id:'z7',t:'20 мл'},{id:'z8',g:true,t:'Абокати'},{id:'z9',t:'Сини абокати'},{id:'z10',t:'Розови абокати'},{id:'z11',t:'Зелени абокати'},{id:'z12',t:'Лепенки за абокати'},{id:'z13',g:true,t:'Лекарства'},{id:'z14',t:'Папаверин'},{id:'z15',t:'Дротаверин'},{id:'z16',t:'Бусколизин'},{id:'z17',t:'Омалгин'},{id:'z18',t:'Дексаметазон'},{id:'z19',t:'Дексофен'},{id:'z20',t:'Хлофазолин'},{id:'z21',t:'Кордарон'},{id:'z22',g:true,t:'Разтвори и системи'},{id:'z23',t:'Рингер'},{id:'z24',t:'Серум глюкозе'},{id:'z25',t:'Манитол'},{id:'z26',t:'Системи'},{id:'z27',g:true,t:'Катетри'},{id:'z28',t:'16'},{id:'z29',t:'18'},{id:'z30',t:'20'},{id:'z31',t:'Катажел'},{id:'z32',t:'Уретрални торби'},{id:'z33',g:true,t:'Консумативи'},{id:'z34',t:'Лекопласт'},{id:'z35',t:'Спирт'},{id:'z36',t:'БАТ тестове'},{id:'z37',t:'Лепенки за монитор'}],D:[{id:'d0',t:'Начално броене на венената'},{id:'d1',t:'Записване в книгата за хладилника'},{id:'d2',t:'Подготвяне на инструменти за стерилизация'},{id:'d3',t:'Крайно броене на венената'}],N:[{id:'n0',t:'Начално броене на венената'},{id:'n1',t:'Записване в книгата за хладилника'},{id:'n2',t:'Смяна на разтвора за инструменти'},{id:'n3',t:'Смяна на разтвора за маски'},{id:'n4',t:'Почистване на първа зала'},{id:'n5',t:'Почистване на втора зала'},{id:'n6',t:'Почистване на изолатора'},{id:'n7',t:'Почистване и продухване на маските'},{id:'n8',t:'Крайно броене на венената'}]};
+const MARKS = {stock:{z2:{n:4},z6:{n:2},z15:{n:1},z17:{n:1,ok:true},z24:{n:3}},'2026-12-22D':{d0:{by:'Мария',at:'07:40'},d1:{by:'Георги',at:'08:05'}}};
+const ROWH = 60;
 const NAV = [['home','Начало','M4 11l8-7 8 7v9h-5v-6H9v6H4z','#0F2438'],['how','Как','M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01','#1F5FE0'],['find','Къде','M12 21s7-6.500 7-12a7 7 0 00-14 0c0 5.500 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z','#FF8A3D'],['problems','Проблеми','M12 4l9 16H3zM12 10v4M12 17h.01','#D7263D'],['shift','Смени','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4','#0B7A53']];
 /* новото описание започва с готова структура; празното не се записва */
 const BLANK = {how:[need('',''),c('')],find:[pic('','','right'),p('')],problems:[p(''),c('')]};
@@ -430,11 +481,13 @@ const low = x => x.toLowerCase();
 class Component extends DCLogic {
   docRef = el => { if (el) this.doc = el; };
   state = (() => {
-    const b = this.props.start || 'home', editor = ['editor','add','edit','palette','drag','record','change','new','settings','sched'].includes(b);
-    const s = {scr:'home',open:'',q:'',me:editor?'maria':'',entries:ENTRIES,ticks:{},ed:null,sh:null,zoom:null,toast:'',prev:null,cur:'',sel:'',pal:'',drag:null,support:SUPPORT,prevSup:null,team:TEAM,sched:SCHED,wk:0,okd:editor?{maria:true}:{},pinFor:'',pin:''};
+    const b = this.props.start || 'home', editor = ['editor','add','edit','palette','drag','record','change','new','settings','sched','lst'].includes(b);
+    const s = {scr:'home',open:'',q:'',me:editor?'maria':'',entries:ENTRIES,ticks:{},ed:null,sh:null,zoom:null,toast:'',prev:null,cur:'',sel:'',pal:'',drag:null,support:SUPPORT,prevSup:null,team:TEAM,sched:SCHED,wk:0,okd:editor?{maria:true}:{},pinFor:'',pin:'',lists:LISTS,marks:MARKS,stTab:'all',tkSh:'',ls:'',mv:null};
     if (API) Object.assign(s,API.start());
     if (b === 'pin') Object.assign(s,{scr:'pin',pinFor:'maria',pin:'000'});
-    if (b === 'sched') s.scr = b;
+    if (b === 'sched' || b === 'stock' || b === 'tasks') s.scr = b;
+    if (b === 'load') Object.assign(s,{scr:'stock',stTab:'need'});
+    if (b === 'lst') Object.assign(s,{scr:'lst',ls:'N'});
     if (b === 'how') Object.assign(s,{scr:'how',open:'child',ticks:{child:{2:true,3:true}}});
     if (b === 'find') Object.assign(s,{scr:'find',open:'gluco'});
     if (b === 'problems') Object.assign(s,{scr:'problems',open:'printer'});
@@ -452,7 +505,7 @@ class Component extends DCLogic {
     return s;
   })();
   componentWillUnmount(){ clearTimeout(this.tm); clearTimeout(this.wt); clearInterval(this.iv); }
-  say(t, prev, prevSup){ clearTimeout(this.tm); this.setState({toast:t,prev:prev||null,prevSup:prevSup||null}); this.tm = setTimeout(() => this.setState({toast:'',prev:null}), prev ? 6000 : 2600); }
+  say(t, prev, prevSup, more){ clearTimeout(this.tm); this.setState({toast:t,prev:prev||null,prevSup:prevSup||null,prevMore:more||null}); this.tm = setTimeout(() => this.setState({toast:'',prev:null}), prev ? 6000 : 2600); }
   /* примерен отговор; в истинското приложение тук отговаря AI. Връща {ask, ch}: цели описания, в които m показва новото и промененото */
   plan(id, text, entries) {
     const e = entries.find(x => x.id === id), nu = b => ({...b,m:'new',ok:true}), ch = (o,b) => ({...b,m:'chg',ok:true,old:o});
@@ -517,6 +570,16 @@ class Component extends DCLogic {
     el.addEventListener('pointermove',move); el.addEventListener('pointerup',done); el.addEventListener('pointercancel',done);
   }
   place(E, id, to) { const y = {...E.b.find(b => b.id === id)}, L = E.b.filter(b => b.id !== id), i = to.before ? L.findIndex(b => b.id === to.before) : L.length; if (to.pos) y.pos = to.pos; L.splice(i,0,y); return {...E,b:L}; }
+  /* пренареждане: редът следва пръста, другите се отместват */
+  slide(ev, id, n, i, done) {
+    if (ev.button) return; ev.preventDefault(); const el = ev.currentTarget, box = el.closest('[data-rows]'), y0 = ev.clientY, s0 = box.scrollTop, z = box.getBoundingClientRect().height/box.offsetHeight || 1; let to = i, last = y0, tm;
+    try { el.setPointerCapture(ev.pointerId); } catch (_) {}
+    const upd = () => { const dy = (last-y0)/z+box.scrollTop-s0; to = Math.max(0,Math.min(n-1,i+Math.round(dy/ROWH))); this.setState({mv:{id,i,to,dy}}); };
+    const move = e => { last = e.clientY; e.preventDefault(); upd(); };
+    tm = setInterval(() => { const B = box.getBoundingClientRect(), k = last > B.bottom-60*z ? 8 : last < B.top+60*z ? -8 : 0; if (k && last !== y0) { const a = box.scrollTop; box.scrollTop += k; if (box.scrollTop !== a) upd(); } }, 16);
+    const end = e => { clearInterval(tm); el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',end); el.removeEventListener('pointercancel',end); this.setState({mv:null}); if (e.type === 'pointerup' && to !== i) done(to); };
+    el.addEventListener('pointermove',move); el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); this.setState({mv:{id,i,to:i,dy:0}});
+  }
   view(ev) { const el = ev && ev.currentTarget; if (!el || !el.closest) return; setTimeout(() => { const sc = el.closest('[data-scroll]'); if (!sc) return; const a = el.getBoundingClientRect(), b = sc.getBoundingClientRect(), z = a.height/el.offsetHeight || 1, calm = matchMedia('(prefers-reduced-motion: reduce)').matches; sc.scrollBy({top:(a.top-b.top)/z, behavior: calm ? 'auto' : 'smooth'}); }, 300); }
   renderVals() {
     const st = this.state, set = o => () => this.setState({toast:'',...o}), me = st.team.find(x => x.id === st.me), canEdit = !!(me && me.ed && st.okd[me.id]);
@@ -582,8 +645,8 @@ class Component extends DCLogic {
       addNeed:() => put({k:'need',t:''}),addTel:() => this.setState({pal:'tel'}),addLink:() => this.setState({pal:'link',url:''}),palLink:st.pal==='link',url:st.url||'',setUrl:e => this.setState({url:e.target.value}),putUrl:() => { const u = (st.url||'').trim(); if (!/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(u)) return this.say('Провери адреса на сайта'); put({k:'l',t:u.replace(/^https?:\/\//i,''),url:/^https?:/i.test(u)?u:'https://'+u}); },links:st.entries.filter(x => x.id !== E.id).map(x => ({t:x.t,go:() => put({k:'l',t:x.t,to:x.id})})),tels:[...CALLS.map(x => x[0]),...st.support.map(x => x.t)].map(t => ({t,go:() => put({k:'t',t})}))};
     /* диктовка */
     const S = st.sh, cnt = S && S.ch ? S.ch.reduce((a,x) => a+(x.isNew?(x.on?1:0):x.e.b.filter(b => b.m && b.ok).length+(x.e.sumOld?1:0)),0) : 0, tgt = S && S.id ? st.entries.find(e => e.id === S.id) : null, rep = !!(S && S.m === 'rep');
-    const sup = !!(S && S.m === 'sup'), sheet = S && {sup,img:S.img||'',imgT:S.img?'Смени снимката':'Добави снимка',old:sup&&!!S.f.id,ft:sup?S.f.t:'',fn:sup?S.f.tel:'',fd:sup?S.f.d:'',rec:S.m==='rec',txt:S.m==='txt'||rep,dict:S.m==='txt',rep,wait:S.m==='wait',prop:S.m==='prop',text:S.text,ph:rep?'Например: мониторът в триажа не се включва':S.m==='txt'?'Напиши го или го кажи с микрофона на клавиатурата':'',per:S.m==='per',pn:S.f?S.f.t:'',pr:S.f?S.f.r||'':'',pe:!!(S.f&&S.f.ed),pp:S.f?S.f.pin||'':'',pb:S.f&&S.f.ed?'#0B7A53':'#C5D2DF',px:S.f&&S.f.ed?'24px':'0px',pph:S.f&&S.f.id&&S.f.was?'Нов ПИН, само ако го сменяш':'ПИН от '+PINLEN+' цифри',pold:S.m==='per'&&!!S.f.id,
-      h:S.m==='per'?(S.f.id?'Промени човек':'Нов човек'):sup?(S.f.id?'Промени телефон':'Нов телефон'):rep?'Какъв е проблемът?':({rec:'Слушам',txt:'Така ли е?',wait:'Момент',prop:'Предложение'})[S.m], sub:S.m==='per'?'Името се вижда в смените':sup?'Вижда се от всички':rep?'Всички ще го видят веднага':S.m==='prop'?'AI подреди казаното. Махни отметката от излишното.':S.m==='txt'?'Поправи текста, ако трябва':tgt?tgt.t:'Може да изброиш много неща наведнъж',
+    const RF = S && S.m === 'row' ? S.f : null, sup = !!(S && S.m === 'sup'), sheet = S && {row:!!RF,rt:RF?RF.t:'',rl:RF?(RF.g?'Група':st.ls==='stock'?'Какво':'Задача'):'',rp:RF?(RF.g?'Например: Превръзки':st.ls==='stock'?'Например: Марли':'Например: Проверка на кислорода'):'',rold:!!(RF&&RF.id),sup,img:S.img||'',imgT:S.img?'Смени снимката':'Добави снимка',old:sup&&!!S.f.id,ft:sup?S.f.t:'',fn:sup?S.f.tel:'',fd:sup?S.f.d:'',rec:S.m==='rec',txt:S.m==='txt'||rep,dict:S.m==='txt',rep,wait:S.m==='wait',prop:S.m==='prop',text:S.text,ph:rep?'Например: мониторът в триажа не се включва':S.m==='txt'?'Напиши го или го кажи с микрофона на клавиатурата':'',per:S.m==='per',pn:S.f?S.f.t:'',pr:S.f?S.f.r||'':'',pe:!!(S.f&&S.f.ed),pp:S.f?S.f.pin||'':'',pb:S.f&&S.f.ed?'#0B7A53':'#C5D2DF',px:S.f&&S.f.ed?'24px':'0px',pph:S.f&&S.f.id&&S.f.was?'Нов ПИН, само ако го сменяш':'ПИН от '+PINLEN+' цифри',pold:S.m==='per'&&!!S.f.id,
+      h:RF?(RF.id?'Промени':'Ново в списъка'):S.m==='per'?(S.f.id?'Промени човек':'Нов човек'):sup?(S.f.id?'Промени телефон':'Нов телефон'):rep?'Какъв е проблемът?':({rec:'Слушам',txt:'Така ли е?',wait:'Момент',prop:'Предложение'})[S.m], sub:RF?'Вижда се от всички':S.m==='per'?'Името се вижда в смените':sup?'Вижда се от всички':rep?'Всички ще го видят веднага':S.m==='prop'?'AI подреди казаното. Махни отметката от излишното.':S.m==='txt'?'Поправи текста, ако трябва':tgt?tgt.t:'Може да изброиш много неща наведнъж',
       waves:Array.from({length:21},(x,i) => ({h:24+Math.round(60*Math.abs(Math.sin(i*1.7)))+'px',d:(.35+(i*7%5)*.09).toFixed(2)+'s'})),
       ask:S.ask?S.ask.map(t => ({t})):null, changes:(S.ch||[]).map((x,i) => { const setX = y => this.setState({sh:{...S,ch:S.ch.map((z,k) => k === i ? {...z,...y} : z)}}), Z = SEC[x.e.s];
         return {isNew:x.isNew,on:x.on,op:x.on?'1':'.45',ck:x.on?'#0B7A53':'transparent',bg:Z.c,fg:Z.fg,kind:x.isNew?'Ново в „'+Z.t+'“':'Променя „'+Z.t+'“',t:x.e.t,sum:x.e.sum,sumOld:x.e.sumOld||'',flip:() => setX({on:!x.on}),
@@ -591,7 +654,21 @@ class Component extends DCLogic {
           blocks:x.e.b.map((b,k) => ({t:b.t,cap:b.src?b.t:'Място за снимка: '+(b.t||'').toLowerCase(),src:b.src||'',empty:b.k==='i'&&!b.src,isNeed:b.k==='need',isH:b.k==='h',isP:b.k==='p',isC:b.k==='c',isN:b.k==='n',isI:b.k==='i',isT:b.k==='t',isL:b.k==='l',nb:b.k==='n'?NOTE[b.col][0]:'',
             mark:b.m==='new'?'Ново':b.m==='del'?'Маха':b.m?'Променено':'',old:b.old?[b.old.r,b.old.t].filter(Boolean).join(', ').replace(/\n/g,', '):'',pick:!!b.m,ok:!!b.ok,cb:b.ok?'#0B7A53':'#fff',red:b.r||'',mc:b.m==='del'?'#8A1C2B':'#0A6344',rowBg:b.m==='del'?'#FDECEE':b.m?'#E3F5EC':'transparent',rowP:b.m?'8px 8px 8px 10px':'0 2px',op:b.m?(b.ok?'1':'.45'):x.isNew?'1':'.6',
             flip:() => setX({e:{...x.e,b:x.e.b.map((y,q) => q === k ? {...y,ok:!y.ok} : y)}})}))}; }), acc:cnt === 1 ? 'Приеми' : 'Приеми '+(S.ch&&S.ch[0]&&S.ch[0].isNew?cnt+' описания':cnt+' промени')};
-    const signs = [['how','Прием, документи'],['find','Апарати и лекарства'],['problems','Какво да направиш'],['shift',me?'Твоите смени':'Кой е на работа днес'],['people','Лекар, отделения']];
+    /* зареждане */
+    const LS = st.lists, SM = st.marks.stock || {}, setMark = (scope,id,v) => { const m = {...(st.marks[scope]||{})}; if (v) m[id] = v; else delete m[id]; this.setState({marks:{...st.marks,[scope]:m},toast:''}); };
+    const groups = []; LS.stock.forEach(x => { if (x.g) groups.push({id:x.id,t:x.t,items:[]}); else { if (!groups.length) groups.push({id:'_',t:'Други',items:[]}); groups[groups.length-1].items.push(x); } });
+    const need = groups.flatMap(g => g.items.filter(x => SM[x.id]).map(x => ({...x,...SM[x.id],full:/^\d/.test(x.t) ? g.t+', '+x.t : x.t}))), left = need.filter(x => !x.ok), needN = left.length;
+    /* задачи: коя смяна е сега. Около смяната гледа и графика на избрания човек */
+    const T0 = now(), mm = T0.getHours()*60+T0.getMinutes(), V = d => me ? (st.sched[iso(d)]||{})[me.id] : '';
+    let shK0 = mm >= 450 && mm < 1170 ? 'D' : 'N', shD0 = mm < 450 ? plus(T0,-1) : T0;
+    if (mm >= 390 && mm < 450 && V(T0) === 'D' && V(plus(T0,-1)) !== 'N') { shK0 = 'D'; shD0 = T0; } else if (mm >= 450 && mm < 510 && V(plus(T0,-1)) === 'N' && V(T0) !== 'D') { shK0 = 'N'; shD0 = plus(T0,-1); }
+    else if (mm >= 1110 && mm < 1170 && V(T0) === 'N') shK0 = 'N'; else if (mm >= 1170 && mm < 1230 && V(T0) === 'D') shK0 = 'D';
+    const shK = st.tkSh || shK0, shD = shK === shK0 ? shD0 : shK === 'D' ? shD0 : mm < 450 ? plus(T0,-1) : T0, tkS = iso(shD)+shK, TM = st.marks[tkS] || {}, tkRows = LS[shK], tkAll = tkRows.length, tkDone = tkRows.filter(x => TM[x.id]).length;
+    const seg = (on,t,go) => ({t,on,go,bg:on?'#fff':'transparent',fg:on?'#0F2438':'inherit'}), hhmm = String(T0.getHours()).padStart(2,'0')+':'+String(T0.getMinutes()).padStart(2,'0');
+    /* подреждане на списъците */
+    const lk = st.ls, lr = LS[lk] || [], stk = lk === 'stock', setList = (k,L,o) => this.setState({lists:{...LS,[k]:L},...o}), moveTo = (i,to) => { if (to < 0 || to >= lr.length) return; const L = [...lr], [x] = L.splice(i,1); L.splice(to,0,x); setList(lk,L); };
+    const F = st.sh && st.sh.m === 'row' ? st.sh.f : null, rowF = x => this.setState({sh:{...st.sh,f:{...F,...x}}}), opt = (on,t,go) => ({on,t,go,bg:on?'#0F2438':'#E1E9F0',fg:on?'#fff':'#0F2438'});
+    const signs = [['how','Прием, документи'],['find','Апарати и лекарства'],['problems','Какво да направиш'],['stock',needN?'За зареждане: '+needN:'Какво липсва по шкафовете'],['tasks',(shK==='D'?'Дневна: ':'Нощна: ')+tkDone+' от '+tkAll+' готови'],['shift',me?'Твоите смени':'Кой е на работа днес'],['people','Лекар, отделения']];
     const val = (id,d) => (st.sched[iso(d)]||{})[id] || '.', td = now(), tk0 = iso(td), W = weekOf(st.wk), names = (w,d) => st.team.filter(x => val(x.id,d) === w).map(x => x.t).join(', ') || 'няма';
     const lab = d => WD[(d.getDay()+6)%7]+' '+d.getDate(), early = td.getHours()*60+td.getMinutes() < 450;
     let next = 'няма записана'; if (me) for (let k = 1; k < 45; k++) { const d = plus(td,k), w = val(me.id,d); if (w !== '.') { next = lab(d)+(w === 'D' ? ', дневна от 07:30' : ', нощна от 19:30'); break; } }
@@ -602,14 +679,29 @@ class Component extends DCLogic {
       const ok = () => { this.setState(s => ({...enter(id),okd:{...s.okd,[id]:true}})); this.say('Телефонът е одобрен'); };
       if (!API) { this.wt = setTimeout(ok,250); return; }
       this.setState({busy:true}); (gate ? API.enter(pin).then(x => this.setState({...x,scr:'home',pinFor:'',pin:'',busy:false})) : API.pin(id,pin).then(() => { this.setState({busy:false}); ok(); })).catch(er => { this.setState({pin:'',busy:false}); this.say(er.message); }); };
+    if (sheet && F && !F.id && !F.g) { sheet.rq = stk ? 'В коя група?' : 'За коя смяна?'; sheet.ropts = stk ? groups.filter(g => g.id !== '_').map(g => opt(F.to === g.id,g.t,() => rowF({to:g.id}))) : [['D','Дневна'],['N','Нощна'],['DN','И двете']].map(x => opt(F.to === x[0],x[1],() => rowF({to:x[0]}))); }
     return {
+      isStock:st.scr==='stock', stAll:st.stTab==='all', stNeed:st.stTab!=='all', stEmpty:!need.length, stAny:!!need.length,
+      stTabs:[seg(st.stTab==='all','Провери',() => this.setState({stTab:'all'})),seg(st.stTab!=='all','За зареждане'+(needN?' ('+needN+')':''),() => this.setState({stTab:'need'}))],
+      stGroups:groups.filter(g => g.items.length).map(g => ({id:g.id,t:g.t,items:g.items.map(x => { const m = SM[x.id], o = !!m && !m.ok; return {id:x.id,t:x.t,on:o,bg:o?'#FFC933':'#fff',bd:o?'#0F2438':'transparent',go:() => setMark('stock',x.id,o?null:{n:1})}; })})),
+      stList:[...left,...need.filter(x => x.ok)].map(x => ({id:x.id,t:x.full,n:String(x.n),ok:!!x.ok,open:!x.ok,bg:x.ok?'transparent':'#fff',bc:x.ok?'#0B7A53':'#0F2438',cb:x.ok?'#0B7A53':'#fff',ck:x.ok?'#fff':'transparent',c:x.ok?'#52667A':'#0F2438',td:x.ok?'line-through':'none',go:() => setMark('stock',x.id,{n:x.n,...(x.ok?{}:{ok:true})}),less:() => setMark('stock',x.id,x.n > 1?{n:x.n-1}:null),more:() => setMark('stock',x.id,{n:Math.min(99,x.n+1)})})),
+      stCT:needN?'Изчисти списъка':'Готово, всичко е заредено', stCB:needN?'#D5DFE8':'#0B7A53', stCF:needN?'#0F2438':'#fff', stClear:() => { const m = st.marks; this.setState({marks:{...m,stock:{}},stTab:'all'}); this.say(needN?'Списъкът е изчистен':'Всичко е заредено', st.entries, null, {marks:m}); },
+      isTasks:st.scr==='tasks', tkL:WD[(shD.getDay()+6)%7]+' '+shD.getDate()+' '+MON[shD.getMonth()]+(shK===shK0?', сега':''), tkTabs:[seg((st.scr==='lst'?lk:shK)==='D','Дневна',() => this.setState(st.scr==='lst'?{ls:'D'}:{tkSh:'D'})),seg((st.scr==='lst'?lk:shK)==='N','Нощна',() => this.setState(st.scr==='lst'?{ls:'N'}:{tkSh:'N'}))],
+      tkC:tkDone+' от '+tkAll, tkP:(tkAll?tkDone/tkAll*100:0)+'%', tkEmpty:!tkAll, tkList:tkRows.map(x => { const m = TM[x.id]; return {id:x.id,t:x.t,ok:!!m,by:m?'Готово в '+m.at+(m.by?', '+m.by:''):'',bg:m?'#D9EEF0':'#fff',cb:m?'#0E6E7A':'#fff',ck:m?'#fff':'transparent',go:() => { setMark(tkS,x.id,m?null:{by:me?me.t:'',at:hhmm}); if (!m && tkDone+1 === tkAll) this.say('Всички задачи са готови'); }}; }),
+      isLst:st.scr==='lst'&&canEdit, editStock:set({scr:'lst',ls:'stock'}), editTasks:set({scr:'lst',ls:shK}), lsT:stk?'Подреди списъка':'Подреди задачите', lsB:stk?'#FFC933':'#0E6E7A', lsF:stk?'#0F2438':'#fff', lsSeg:!stk, lsStock:stk, lsAT:stk?'Добави нещо':'Добави задача', lsDone:() => this.setState({scr:stk?'stock':'tasks',tkSh:stk?st.tkSh:lk===shK0?'':lk}),
+      lsRows:lr.map((x,i) => { const m = st.mv, me_ = m && m.id === x.id, off = !m || me_ ? 0 : i > m.i && i <= m.to ? -ROWH : i < m.i && i >= m.to ? ROWH : 0; return {id:x.id,t:x.t,l:'Премести „'+x.t+'“',bg:x.g?'#FFE9A8':'#fff',w:x.g?'800':'600',fs:x.g?'19px':'17px',z:me_?'2':'1',y:(me_?m.dy:off)+'px',tr:me_||!m?'none':'transform .15s',sh:me_?'0 10px 22px rgba(15,36,56,.3)':'none',grab:ev => this.slide(ev,x.id,lr.length,i,to => moveTo(i,to)),key:ev => { const d = ev.key === 'ArrowUp' ? -1 : ev.key === 'ArrowDown' ? 1 : 0; if (d) { ev.preventDefault(); moveTo(i,i+d); } },edit:set({sh:{m:'row',f:{...x}}})}; }),
+      lsAdd:set({sh:{m:'row',f:{id:'',t:'',to:stk?(groups.find(g => g.id !== '_')||{}).id||'':lk}}}), lsAddG:set({sh:{m:'row',f:{id:'',g:true,t:''}}}), setRow:e => rowF({t:e.target.value}),
+      saveRow:() => { const t = F.t.trim(); if (!t) return this.say('Напиши името'); if (F.id) return setList(lk,lr.map(x => x.id === F.id ? {...x,t} : x),{sh:null});
+        const nid = k => 'k'+k+Date.now().toString(36); if (!stk) { const o = {}; ['D','N'].filter(k => F.to.includes(k)).forEach(k => { o[k] = [...LS[k],{id:nid(k),t}]; }); return this.setState({lists:{...LS,...o},sh:null}); }
+        if (F.g) return setList('stock',[...lr,{id:nid('g'),g:true,t}],{sh:null}); const L = [...lr], a = L.findIndex(x => x.id === F.to); let b = a+1; while (b < L.length && !L[b].g) b++; L.splice(a < 0 ? L.length : b,0,{id:nid('s'),t}); setList('stock',L,{sh:null}); },
+      delRow:() => { const old = LS; setList(lk,lr.filter(x => x.id !== F.id),{sh:null}); this.say('Изтрито', st.entries, null, {lists:old}); },
       isHome:home, isSection:!!sec, sec:sec||{}, isProblems:st.scr==='problems', hasSearch:home||!!sec, searchBg:sec?sec.c:'transparent', ph:sec?sec.ph:'Търси навсякъде',
       showSigns:home&&!q, isList:!!sec||(home&&!!q), isEdit:st.scr==='edit'&&!!E, isTeam:st.scr==='shift'&&!me, isMine:st.scr==='shift'&&!!me, isWho:st.scr==='who', isPeople:st.scr==='people', isSched:st.scr==='sched'&&canEdit, isPin:st.scr==='pin'&&(gate||!!who), showNav:st.scr!=='edit'&&!gate,
       pinT:gate?'Код на отделението':who?'Здравей, '+who.t:'', pinD:gate?'Само веднъж на този телефон. Питай старшия на смяната.':'Въведи своя ПИН. Само веднъж, после телефонът остава одобрен.', pinN:st.pin.length+' от '+PINLEN+' цифри', dots:Array.from({length:PINLEN},(x,i) => ({bg:i < st.pin.length?'#0B7A53':'transparent'})),
       keys:['1','2','3','4','5','6','7','8','9','back','0','del'].map(k => k === 'back' ? {t:gate?'':'Назад',l:'Назад',bg:'transparent',fs:'17px',go:() => { if (!gate) this.setState({scr:'who',pinFor:'',pin:''}); }} : k === 'del' ? {t:'Изтрий',l:'Изтрий цифра',bg:'transparent',fs:'17px',go:() => this.setState({pin:st.pin.slice(0,-1)})} : {t:k,l:k,bg:'#fff',fs:'28px',go:() => typed(k)}),
       badgeT:me?me.t:'Кой си ти?', badgeD:me?status(me):'Избери име', badgeGo:go(me?'shift':'who'),
       q:st.q, setQ:e => this.setState({q:e.target.value,open:''}), clearQ:set({q:'',open:''}), list, none:!list.length,
-      signs:signs.map(x => ({t:x[0]==='shift'?'Смени':x[0]==='people'?'На кого да звънна':SEC[x[0]].t,d:x[1],go:go(x[0])})),
+      signs:signs.map(x => ({t:x[0]==='shift'?'Смени':x[0]==='people'?'На кого да звънна':x[0]==='stock'?'Зареждане':x[0]==='tasks'?'Задачи за смяната':SEC[x[0]].t,d:x[1],go:go(x[0])})),
       active:act.length?{count:act.length,open:actOpen,rot:actOpen?'180deg':'0deg',toggle:() => this.setState({actOpen:!actOpen}),list:act.map(e => ({t:e.t,sum:e.sum,go:openE(e)}))}:null,
       canEdit, noEdit:!canEdit, editBar:canEdit&&!!sec, 
       addNew:() => { const ed = this.prep({id:'',s:sec?st.scr:'how',t:'',sum:'',b:BLANK[sec?st.scr:'how']},st.scr); this.setState({ed,scr:'edit',cur:'',sel:'',pal:'',toast:''}); }, dictateNew:() => this.record(''),
@@ -623,7 +715,7 @@ class Component extends DCLogic {
       send:() => { if (!S.text.trim()) return; const id = S.id, text = S.text; this.setState({sh:{...S,m:'wait'}}); if (API) { API.plan(id,text,sec?st.scr:'how',st.entries).then(x => this.setState(s => s.sh && s.sh.m === 'wait' ? {sh:{m:'prop',id,text,...x}} : null), er => { this.setState(s => s.sh && s.sh.m === 'wait' ? {sh:{m:'txt',id,text}} : null); this.say(er.message); }); return; } this.wt = setTimeout(() => this.setState({sh:{m:'prop',id,text,...this.plan(id,text,this.state.entries)}}), 1500); },
       accept:() => { if (!cnt) return this.say('Избери поне една промяна'); const prev = st.entries, on = S.ch.filter(x => x.on), done = on.map(x => this.merge(x)); let L = prev; done.slice().reverse().forEach((x,k) => { L = on[on.length-1-k].isNew ? [x,...L] : L.map(y => y.id === x.id ? x : y); }); this.setState({entries:L,sh:null,scr:done[0].s,open:done[0].id,q:'',ticks:{...st.ticks,[done[0].id]:{}}}); this.say('Промяната е качена', prev); },
       report:set({sh:{m:'rep',id:'',text:''}}), sendReport:() => { const t = S.text.trim(); if (!t) return; const id = 'r'+Date.now(); this.setState({sh:null,open:id,entries:[{id,s:'problems',t:t.split('\n')[0].slice(0,60),sum:'Съобщено от колега',tag:'Сега',b:[...(S.img?[{k:'i',src:S.img,t:'',pos:'right'}]:[]),...(t.includes('\n')||t.length > 60?[p(t)]:[]),tel('Старши на смяната')]},...st.entries]}); this.say('Проблемът е съобщен'); },
-      zoomed:st.zoom, unzoom:() => this.setState({zoom:null}), toast:st.toast, canUndo:!!st.prev, undo:() => { clearTimeout(this.tm); this.setState({entries:st.prev,support:st.prevSup||st.support,prev:null,prevSup:null,toast:''}); },
+      zoomed:st.zoom, unzoom:() => this.setState({zoom:null}), toast:st.toast, canUndo:!!st.prev, undo:() => { clearTimeout(this.tm); this.setState({entries:st.prev,support:st.prevSup||st.support,prev:null,prevSup:null,prevMore:null,toast:'',...(st.prevMore||{})}); },
       inst:!!st.inst, instB:st.inst==='btn', instT:st.inst==='ios'?'В Safari натисни „Споделяне“, после „Към началния екран“.':'Отваря се като приложение, на цял екран и без интернет.', install:() => st.inst==='btn' ? API.install() : this.setState({scr:'settings'}),
       isSettings:st.scr==='settings', goSettings:go('settings'),
       support:st.support.map(x => ({t:x.t,d:x.d,num:x.tel||'Няма номер',nc:x.tel?'#0F2438':'#B01C30',act:canEdit?'Промени':'Звънни',go:canEdit?set({sh:{m:'sup',f:{...x}}}):call(x.t)})),
@@ -649,7 +741,7 @@ class Component extends DCLogic {
         const ok = () => { this.setState({sh:null,team:f.id?st.team.map(y => y.id === x.id ? x : y):[...st.team,x]}); this.say('Запазено'); }; if (API) API.person(x,pin).then(ok,er => this.say(er.message)); else ok(); },
       delPer:() => { if (S.f.id === st.me) return this.say('Не можеш да махнеш себе си'); const ok = () => { this.setState({sh:null,team:st.team.filter(y => y.id !== S.f.id)}); this.say('Махнат от списъка'); }; if (API) API.delPerson(S.f.id).then(ok,er => this.say(er.message)); else ok(); },
       people:[...CALLS.map(x => ({t:x[0],d:x[1],call:call(x[0])})),...st.support.map(x => ({t:x.t,d:[x.d,x.tel||'няма номер'].filter(Boolean).join(', '),call:call(x.t)}))],
-      nav:NAV.map(x => ({t:x[1],i:x[2],c:x[3],go:go(x[0]),w:st.scr===x[0]||(x[0]==='shift'&&['who','sched','pin'].includes(st.scr))?'58px':'0px'}))
+      nav:NAV.map(x => ({t:x[1],i:x[2],c:x[3],go:go(x[0]),w:st.scr===x[0]||(x[0]==='home'&&['stock','tasks','lst','settings','people'].includes(st.scr))||(x[0]==='shift'&&['who','sched','pin'].includes(st.scr))?'58px':'0px'}))
     };
   }
 }
