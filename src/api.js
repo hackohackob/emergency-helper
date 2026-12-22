@@ -20,8 +20,8 @@ export const api = window.ED_APP = {
   sky(c) { const n = !!c.renderVals().night; if (n === this.dark) return; this.dark = n; document.documentElement.classList.toggle('night', n); },
   attach(c) { this.c = c; this.sky(c); setInterval(() => { if (!document.hidden) c.forceUpdate(); }, 60000); this.mark(c.state); this.offer(); setInterval(() => { if (!document.hidden) this.poll(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { c.forceUpdate(); this.poll(); } }); addEventListener('online', () => this.poll()); if (this.offline) c.say('Няма интернет. Виждаш последното запазено.'); this.flush(); },
   /* инсталиране: Android и компютър дават бутон, при iPhone става от Споделяне */
-  install() { const p = this.ask; if (!p) return; p.prompt(); p.userChoice.then(x => { this.ask = null; this.c.setState({ inst: '' }); if (x.outcome === 'accepted') this.c.say('Инсталирано'); }); },
-  offer() { if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return; if (this.ask) this.c?.setState({ inst: 'btn' }); else if (/iPhone|iPad/.test(navigator.userAgent)) this.c?.setState({ inst: 'ios' }); },
+  install() { const p = this.promptEv; if (!p) return; p.prompt(); p.userChoice.then(x => { this.promptEv = null; this.c.setState({ inst: '' }); if (x.outcome === 'accepted') this.c.say('Инсталирано'); }); },
+  offer() { if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return; if (this.promptEv) this.c?.setState({ inst: 'btn' }); else if (/iPhone|iPad/.test(navigator.userAgent)) this.c?.setState({ inst: 'ios' }); },
   mark(s) { this.E = s.entries; this.C = s.support; this.D = s.sched; this.L0 = s.lists; this.M = s.marks; },
   /* всяка промяна на екрана се праща към сървъра */
   changed(c) {
@@ -72,11 +72,12 @@ export const api = window.ED_APP = {
   },
   stop(drop) { const L = this.L; if (!L) return; L.on = false; if (drop) { this.L = null; try { L.r.abort(); } catch {} return; } try { L.r.stop(); } catch {} setTimeout(() => { if (this.L === L) { this.L = null; L.done((L.text + ' ' + L.part).trim(), L.err); } }, 1500); },
   ask: q => post('/api/ask', { q }),
+  style(what, own) { return post('/api/style' + (what ? '/' + what : ''), { as: this.me, own }); },
   async plan(id, text, section, entries) {
     const x = await post('/api/ai', { as: this.me, id, text, section });
     const ch = x.entries.map(e => { const o = entries.find(y => y.id === e.target); if (!o) return { on: true, isNew: true, e: { id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6), s: e.s, t: e.t, sum: e.sum, ...(e.active ? { tag: 'Сега' } : {}), b: e.b } }; const { flag, ...y } = o; return { on: true, isNew: false, e: { ...y, t: e.t, sum: e.sum, ...(e.sum !== o.sum ? { sumOld: o.sum || 'празно' } : {}), b: diff(o.b, e.b) } }; });
     return { ask: x.check.length ? x.check : null, ch: [...ch.filter(y => !y.isNew), ...ch.filter(y => y.isNew)] };
   }
 };
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); api.ask = e; api.offer(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); api.promptEv = e; api.offer(); });
 addEventListener('appinstalled', () => api.c?.setState({ inst: '' }));

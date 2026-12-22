@@ -5,7 +5,7 @@ import { dirname, join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { propose, ask } from './ai.js';
+import { propose, ask, learn } from './ai.js';
 import { SEED } from './seed.js';
 import { readSchedule } from './schedule.js';
 
@@ -148,14 +148,33 @@ function sync(dev, m) {
 const aiUse = new Map();
 /* колко пъти на час от един телефон и общо на ден, за да не изненада сметката */
 function limit(k, n) { const h = (aiUse.get(k) || []).filter(t => t > Date.now() - (k === 'all' ? 864e5 : 36e5)); if (h.length >= n) throw new Bad(k === 'all' ? 'Днес AI получи твърде много въпроси. Пробвай утре.' : 'Твърде много въпроси към AI. Пробвай след малко.', 429); return () => aiUse.set(k, [...h, Date.now()]); }
+/* стил на писане: на всеки STYLE_EVERY нови описания AI препрочита всички и обновява наученото.
+   Съобщенията на колеги за текущи проблеми не се броят, те не са писани като описания. */
+const EVERY = Math.max(1, +env.STYLE_EVERY || 5), written = () => all('SELECT json FROM entries ORDER BY ord').map(x => JSON.parse(x.json)).filter(e => !(e.s === 'problems' && e.tag));
+const fresh = l => { const seen = new Set(JSON.parse(meta('styleSeen') || '[]')); return l.filter(e => !seen.has(e.id)).length; };
+const style = () => ({ own: meta('styleOwn') || '', learned: meta('styleLearned') || '', left: Math.max(1, EVERY - fresh(written())), every: EVERY });
+let learning = null, lastTry = 0;
+function relearn() {
+  return learning ||= (async () => { const l = written(), before = meta('styleLearned') || ''; if (!l.length) throw new Bad('Още няма описания, от които да се учи');
+    const t = await learn({ entries: l, own: meta('styleOwn') || '', learned: before });
+    tx(() => { meta('styleLearned', t); meta('styleSeen', JSON.stringify(l.map(e => e.id))); log('AI', 'стил', 'научено', before, t); });
+  })().finally(() => { learning = null; });
+}
+function maybeLearn() { if (!env.ANTHROPIC_API_KEY || learning || Date.now() - lastTry < 6e5 || fresh(written()) < EVERY) return; relearn().then(() => { lastTry = 0; }, e => { lastTry = Date.now(); console.error('Стилът не се обнови:', e.message); }); }
+setTimeout(maybeLearn, 3000).unref(); setInterval(maybeLearn, 9e5).unref();
+
 const routes = {
+  'POST /api/style': (dev, m) => { mustEdit(dev, m.as); return style(); },
+  'POST /api/style/save': (dev, m) => { mustEdit(dev, m.as); const own = S(m.own, 4000).trim(), old = meta('styleOwn') || ''; if (own !== old) tx(() => { meta('styleOwn', own); log(m.as, 'стил', 'указания', old, own); }); return style(); },
+  'POST /api/style/learn': async (dev, m) => { mustEdit(dev, m.as); if (!env.ANTHROPIC_API_KEY) throw new Bad('AI още не е включен на сървъра.', 503); limit('s:' + dev, 10)();
+    try { await relearn(); } catch (e) { if (e instanceof Bad) throw e; console.error('Стилът не се обнови:', e.message); throw new Bad('AI не отговори. Пробвай пак.', 502); } return style(); },
   'POST /api/pin': (dev, m) => {
     const p = one('SELECT * FROM people WHERE id=? AND ed=1 AND gone=0', String(m.id)); if (!p) throw new Bad('Няма такъв редактор', 404);
     const done = guard('pin:' + p.id, 5), ok = same(String(m.pin), p.pin); done(ok); if (!ok) throw new Bad('Грешен ПИН', 403);
     run('INSERT OR REPLACE INTO approvals VALUES(?,?,?)', dev, p.id, nowIso()); log(p.id, 'одобрен телефон', dev.slice(0, 8)); return { ok: true };
   },
   'POST /api/unapprove': (dev, m) => { run('DELETE FROM approvals WHERE device=? AND person=?', dev, String(m.id)); return { ok: true }; },
-  'POST /api/sync': sync,
+  'POST /api/sync': (dev, m) => { const r = sync(dev, m); if (m.entries?.put?.length) setImmediate(maybeLearn); return r; },
   'POST /api/person': (dev, m) => { mustEdit(dev, m.as); const x = m.person || {}, pin = String(m.pin || ''), name = S(x.t, 80).trim(); if (!ID.test(x.id || '') || !name) throw new Bad('Напиши име');
     const lk = linked(); return tx(() => { const old = one('SELECT * FROM people WHERE id=?', x.id); if (lk && !old) throw new Bad('Хората се добавят в schedule-maker', 409); if (lk && x.id.startsWith('s-')) { x.t = old.name; x.r = old.role; }
       if (pin && !/^\d{6}$/.test(pin)) throw new Bad('ПИН-ът е от 6 цифри'); if (x.ed && !pin && !old?.pin) throw new Bad('Редакторът има нужда от ПИН');
@@ -170,7 +189,7 @@ const routes = {
     mustEdit(dev, m.as); if (!env.ANTHROPIC_API_KEY) throw new Bad('AI още не е включен на сървъра. Можеш да добавиш на ръка.', 503);
     const h = (aiUse.get(dev) || []).filter(t => t > Date.now() - 36e5); if (h.length >= 40) throw new Bad('Твърде много заявки към AI. Пробвай след малко.', 429); aiUse.set(dev, [...h, Date.now()]);
     const text = S(m.text, 8000).trim(); if (!text) throw new Bad('Няма текст'); const d = data(dev);
-    return propose({ text, id: String(m.id || ''), section: m.section, entries: d.entries, contacts: d.support.map(x => x.t) });
+    return propose({ text, id: String(m.id || ''), section: m.section, entries: d.entries, contacts: d.support.map(x => x.t), style: style() });
   },
   /* пита всеки с кода на отделението; нищо не се записва */
   'POST /api/ask': async (dev, m) => {
