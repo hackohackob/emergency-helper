@@ -7,6 +7,7 @@ import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from 
 import { DatabaseSync } from 'node:sqlite';
 import { propose } from './ai.js';
 import { SEED } from './seed.js';
+import { readSchedule } from './schedule.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), PUB = join(HERE, 'public');
 const env = process.env, PORT = +(env.PORT || 3000), DB_FILE = env.DB_FILE || join(HERE, 'data', 'app.db');
@@ -41,13 +42,23 @@ if (!meta('rev')) tx(() => {
   SEED.contacts.forEach((e, i) => run('INSERT INTO contacts VALUES(?,?,?)', e.id, i, JSON.stringify(e)));
   const code = env.DEPT_CODE || pin6(), pin = env.ADMIN_PIN || pin6();
   if (!/^\d{6}$/.test(code) || !/^\d{6}$/.test(pin)) throw new Error('DEPT_CODE и ADMIN_PIN трябва да са по 6 цифри');
-  meta('code', hash(code)); run('INSERT INTO people VALUES(?,?,?,?,1,?)', 'admin', 0, env.ADMIN_NAME || 'Администратор', 'Редактор', hash(pin)); meta('rev', 1);
+  meta('code', hash(code)); run('INSERT INTO people(id,ord,name,role,ed,pin) VALUES(?,?,?,?,1,?)', 'admin', 0, env.ADMIN_NAME || 'Администратор', 'Редактор', hash(pin)); meta('rev', 1);
   console.log(`\nПърво пускане. Запиши си тези числа, няма да се покажат пак:\n  Код на отделението (за всеки нов телефон): ${env.DEPT_CODE ? '(от DEPT_CODE)' : code}\n  ПИН на „${env.ADMIN_NAME || 'Администратор'}“: ${env.ADMIN_PIN ? '(от ADMIN_PIN)' : pin}\n`);
 }); else {
   if (/^\d{6}$/.test(env.DEPT_CODE || '') && !same(env.DEPT_CODE, meta('code'))) { meta('code', hash(env.DEPT_CODE)); run('DELETE FROM devices'); console.log('Кодът на отделението е сменен. Всички телефони го въвеждат наново.'); }
 }
 
 for (const [k, v] of Object.entries(SEED.lists)) run('INSERT OR IGNORE INTO lists VALUES(?,?)', k, JSON.stringify(v));
+
+if (!all('PRAGMA table_info(people)').some(c => c.name === 'gone')) db.exec('ALTER TABLE people ADD COLUMN gone INTEGER NOT NULL DEFAULT 0');
+/* хората и смените идват от schedule-maker, ако е на същия сървър; кой е редактор и ПИН-ът остават тук */
+function linked() {
+  const x = readSchedule(); if (!x || meta('sched') === x.sig) return x;
+  tx(() => { const ids = new Set(x.people.map(p => p.id)); x.people.forEach((p, i) => run('INSERT INTO people(id,ord,name,role,ed,gone) VALUES(?,?,?,?,0,0) ON CONFLICT(id) DO UPDATE SET ord=excluded.ord, name=excluded.name, role=excluded.role, gone=0', p.id, i + 10, p.t, p.r));
+    for (const p of all("SELECT id FROM people WHERE id LIKE 's-%' AND gone=0")) if (!ids.has(p.id)) run('UPDATE people SET gone=1 WHERE id=?', p.id);
+    meta('sched', x.sig); bump(); });
+  return x;
+}
 
 if (process.argv.includes('--init')) { db.close(); process.exit(0); } // само създава базата
 
@@ -85,13 +96,14 @@ const log = (person, what, key, before, after) => run('INSERT INTO history(at,pe
 
 function data(dev) {
   const from = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10), sched = {};
-  for (const x of all('SELECT * FROM shifts WHERE day>=?', from)) (sched[x.day] ||= {})[x.person] = x.v;
+  const lk = linked(); if (lk) { for (const d in lk.sched) if (d >= from) sched[d] = lk.sched[d]; } else for (const x of all('SELECT * FROM shifts WHERE day>=?', from)) (sched[x.day] ||= {})[x.person] = x.v;
+  const sn = new Map((lk?.people || []).map(p => [p.id, p.sn]));
   const marks = {}, since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
   for (const x of all("SELECT * FROM marks WHERE scope='stock' OR scope>=?", since)) (marks[x.scope] ||= {})[x.item] = JSON.parse(x.json);
   return { rev: +meta('rev'), marks, lists: Object.fromEntries(all('SELECT * FROM lists').map(x => [x.k, JSON.parse(x.json)])), entries: all('SELECT json FROM entries ORDER BY ord').map(x => JSON.parse(x.json)), support: all('SELECT json FROM contacts ORDER BY ord').map(x => JSON.parse(x.json)),
-    team: all('SELECT id,name,role,ed FROM people ORDER BY ord').map(x => ({ id: x.id, t: x.name, r: x.role || '', ed: !!x.ed })), sched, okd: Object.fromEntries(all('SELECT person FROM approvals WHERE device=?', dev).map(x => [x.person, true])), ai: !!env.ANTHROPIC_API_KEY };
+    link: lk ? { pub: lk.pub } : null, team: all('SELECT id,name,role,ed FROM people WHERE gone=0 ORDER BY ord').map(x => ({ id: x.id, t: x.name, ...(sn.has(x.id) ? { sn: sn.get(x.id) } : {}), r: x.role || '', ed: !!x.ed })), sched, okd: Object.fromEntries(all('SELECT person FROM approvals WHERE device=?', dev).map(x => [x.person, true])), ai: !!env.ANTHROPIC_API_KEY };
 }
-const editor = (dev, id) => !!one('SELECT 1 x FROM approvals a JOIN people p ON p.id=a.person WHERE a.device=? AND a.person=? AND p.ed=1', dev, id || '');
+const editor = (dev, id) => !!one('SELECT 1 x FROM approvals a JOIN people p ON p.id=a.person WHERE a.device=? AND a.person=? AND p.ed=1 AND p.gone=0', dev, id || '');
 const mustEdit = (dev, id) => { if (!editor(dev, id)) throw new Bad('Само одобрен редактор може да прави това', 403); };
 
 function sync(dev, m) {
@@ -123,6 +135,7 @@ function sync(dev, m) {
       if (j) run('INSERT INTO marks VALUES(?,?,?) ON CONFLICT(scope,item) DO UPDATE SET json=excluded.json', scope, item, j); else run('DELETE FROM marks WHERE scope=? AND item=?', scope, item);
       if (scope !== 'stock') log(S(m.as, 40) || 'колега', 'задача', scope + ' ' + item, old?.json, j);
     }
+    if (m.sched?.length && readSchedule()) throw new Bad('Графикът се променя в schedule-maker', 409);
     for (const [day, person, v] of m.sched || []) {
       if (!/^\d{4}-\d\d-\d\d$/.test(day) || !one('SELECT 1 x FROM people WHERE id=?', String(person))) continue; const old = one('SELECT v FROM shifts WHERE day=? AND person=?', day, person);
       if (v === 'D' || v === 'N') run('INSERT INTO shifts VALUES(?,?,?) ON CONFLICT(day,person) DO UPDATE SET v=excluded.v', day, person, v); else run('DELETE FROM shifts WHERE day=? AND person=?', day, person);
@@ -135,22 +148,22 @@ function sync(dev, m) {
 const aiUse = new Map();
 const routes = {
   'POST /api/pin': (dev, m) => {
-    const p = one('SELECT * FROM people WHERE id=? AND ed=1', String(m.id)); if (!p) throw new Bad('Няма такъв редактор', 404);
+    const p = one('SELECT * FROM people WHERE id=? AND ed=1 AND gone=0', String(m.id)); if (!p) throw new Bad('Няма такъв редактор', 404);
     const done = guard('pin:' + p.id, 5), ok = same(String(m.pin), p.pin); done(ok); if (!ok) throw new Bad('Грешен ПИН', 403);
     run('INSERT OR REPLACE INTO approvals VALUES(?,?,?)', dev, p.id, nowIso()); log(p.id, 'одобрен телефон', dev.slice(0, 8)); return { ok: true };
   },
   'POST /api/unapprove': (dev, m) => { run('DELETE FROM approvals WHERE device=? AND person=?', dev, String(m.id)); return { ok: true }; },
   'POST /api/sync': sync,
   'POST /api/person': (dev, m) => { mustEdit(dev, m.as); const x = m.person || {}, pin = String(m.pin || ''), name = S(x.t, 80).trim(); if (!ID.test(x.id || '') || !name) throw new Bad('Напиши име');
-    return tx(() => { const old = one('SELECT * FROM people WHERE id=?', x.id);
+    const lk = linked(); return tx(() => { const old = one('SELECT * FROM people WHERE id=?', x.id); if (lk && !old) throw new Bad('Хората се добавят в schedule-maker', 409); if (lk && x.id.startsWith('s-')) { x.t = old.name; x.r = old.role; }
       if (pin && !/^\d{6}$/.test(pin)) throw new Bad('ПИН-ът е от 6 цифри'); if (x.ed && !pin && !old?.pin) throw new Bad('Редакторът има нужда от ПИН');
-      if (old?.ed && !x.ed && one('SELECT count(*) n FROM people WHERE ed=1').n < 2) throw new Bad('Трябва да остане поне един редактор');
+      if (old?.ed && !x.ed && one('SELECT count(*) n FROM people WHERE ed=1 AND gone=0').n < 2) throw new Bad('Трябва да остане поне един редактор');
       const h = !x.ed ? null : pin ? hash(pin) : old.pin;
-      if (old) run('UPDATE people SET name=?, role=?, ed=?, pin=? WHERE id=?', name, S(x.r, 80).trim(), x.ed ? 1 : 0, h, x.id); else run('INSERT INTO people VALUES(?,?,?,?,?,?)', x.id, (one('SELECT max(ord) o FROM people').o ?? 0) + 1, name, S(x.r, 80).trim(), x.ed ? 1 : 0, h);
+      if (old) run('UPDATE people SET name=?, role=?, ed=?, pin=? WHERE id=?', S(x.t, 80).trim(), S(x.r, 80).trim(), x.ed ? 1 : 0, h, x.id); else run('INSERT INTO people(id,ord,name,role,ed,pin) VALUES(?,?,?,?,?,?)', x.id, (one('SELECT max(ord) o FROM people').o ?? 0) + 1, name, S(x.r, 80).trim(), x.ed ? 1 : 0, h);
       if (old && (pin || !x.ed)) run('DELETE FROM approvals WHERE person=? AND NOT (person=? AND device=?)', x.id, x.ed ? m.as : '', dev); // нов ПИН: старите телефони вече не са одобрени
       if (pin) run('DELETE FROM fails WHERE k=?', 'pin:' + x.id);
       log(m.as, 'човек', x.id, old && JSON.stringify([old.name, old.role, old.ed]), JSON.stringify([name, x.r, !!x.ed, pin ? 'нов ПИН' : ''])); bump(); return { ok: true }; }); },
-  'POST /api/person/delete': (dev, m) => { mustEdit(dev, m.as); if (m.id === m.as) throw new Bad('Не можеш да махнеш себе си'); return tx(() => { const old = one('SELECT name FROM people WHERE id=?', String(m.id)); run('DELETE FROM people WHERE id=?', String(m.id)); run('DELETE FROM shifts WHERE person=? AND day>=?', String(m.id), nowIso().slice(0, 10)); log(m.as, 'човек', String(m.id), old?.name); bump(); return { ok: true }; }); },
+  'POST /api/person/delete': (dev, m) => { mustEdit(dev, m.as); if (m.id === m.as) throw new Bad('Не можеш да махнеш себе си'); if (String(m.id).startsWith('s-') && linked()) throw new Bad('Хората се махат в schedule-maker', 409); return tx(() => { const old = one('SELECT name FROM people WHERE id=?', String(m.id)); run('DELETE FROM people WHERE id=?', String(m.id)); run('DELETE FROM shifts WHERE person=? AND day>=?', String(m.id), nowIso().slice(0, 10)); log(m.as, 'човек', String(m.id), old?.name); bump(); return { ok: true }; }); },
   'POST /api/ai': async (dev, m) => {
     mustEdit(dev, m.as); if (!env.ANTHROPIC_API_KEY) throw new Bad('AI още не е включен на сървъра. Можеш да добавиш на ръка.', 503);
     const h = (aiUse.get(dev) || []).filter(t => t > Date.now() - 36e5); if (h.length >= 40) throw new Bad('Твърде много заявки към AI. Пробвай след малко.', 429); aiUse.set(dev, [...h, Date.now()]);
@@ -180,7 +193,7 @@ http.createServer(async (req, res) => {
     }
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/photo/')) {
       if (!known) throw new Bad('Въведи кода на отделението', 401);
-      if (key === 'GET /api/data') return url.searchParams.get('rev') === meta('rev') ? send(200, { same: true }) : send(200, data(dev));
+      if (key === 'GET /api/data') linked(); if (key === 'GET /api/data') return url.searchParams.get('rev') === meta('rev') ? send(200, { same: true }) : send(200, data(dev));
       if (key === 'POST /api/photo') { const d = await body(req, 4e6), mime = d[0] === 0xff && d[1] === 0xd8 ? 'image/jpeg' : d.subarray(1, 4).toString() === 'PNG' ? 'image/png' : d.subarray(8, 12).toString() === 'WEBP' ? 'image/webp' : ''; if (!mime) throw new Bad('Това не е снимка');
         const id = randomBytes(12).toString('hex'); run('INSERT INTO photos VALUES(?,?,?,?)', id, mime, d, nowIso()); return send(200, { src: '/photo/' + id }); }
       if (req.method === 'GET' && url.pathname.startsWith('/photo/')) { const p = one('SELECT * FROM photos WHERE id=?', url.pathname.slice(7)); if (!p) throw new Bad('Няма такава снимка', 404); return send(200, Buffer.from(p.data), { 'Content-Type': p.mime, 'Cache-Control': 'private, max-age=31536000, immutable' }); }

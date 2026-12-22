@@ -7,7 +7,7 @@ async function call(path, opt = {}) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Fail(j.error || 'Нещо се обърка. Пробвай пак.', r.status); return j;
 }
 const post = (path, d) => call(path, { method: 'POST', body: JSON.stringify(d), headers: { 'Content-Type': 'application/json' } });
-const pick = d => ({ entries: d.entries, support: d.support, team: d.team, sched: d.sched, okd: d.okd, lists: d.lists, marks: d.marks });
+const pick = d => ({ entries: d.entries, support: d.support, team: d.team, sched: d.sched, okd: d.okd, lists: d.lists, marks: d.marks, link: d.link || null });
 
 export const api = window.ED_APP = {
   data: null, gate: false, queue: get('queue', []), busy: false, me: get('me', ''),
