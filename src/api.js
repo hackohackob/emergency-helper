@@ -7,7 +7,7 @@ async function call(path, opt = {}) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Fail(j.error || 'Нещо се обърка. Пробвай пак.', r.status); return j;
 }
 const post = (path, d) => call(path, { method: 'POST', body: JSON.stringify(d), headers: { 'Content-Type': 'application/json' } });
-const pick = d => ({ entries: d.entries, support: d.support, team: d.team, sched: d.sched, okd: d.okd, lists: d.lists, marks: d.marks, link: d.link || null });
+const pick = d => ({ entries: d.entries, support: d.support, team: d.team, sched: d.sched, okd: d.okd, lists: d.lists, marks: d.marks, link: d.link || null, ai: !!d.ai });
 
 export const api = window.ED_APP = {
   data: null, gate: false, queue: get('queue', []), busy: false, me: get('me', ''),
@@ -68,6 +68,7 @@ export const api = window.ED_APP = {
     try { go(); } catch { this.L = null; done('', 'Диктовката не тръгна. Напиши го.'); }
   },
   stop(drop) { const L = this.L; if (!L) return; L.on = false; if (drop) { this.L = null; try { L.r.abort(); } catch {} return; } try { L.r.stop(); } catch {} setTimeout(() => { if (this.L === L) { this.L = null; L.done((L.text + ' ' + L.part).trim(), L.err); } }, 1500); },
+  ask: q => post('/api/ask', { q }),
   async plan(id, text, section, entries) {
     const x = await post('/api/ai', { as: this.me, id, text, section });
     const ch = x.entries.map(e => { const o = entries.find(y => y.id === e.target); if (!o) return { on: true, isNew: true, e: { id: 'n' + Date.now() + Math.random().toString(36).slice(2, 6), s: e.s, t: e.t, sum: e.sum, ...(e.active ? { tag: 'Сега' } : {}), b: e.b } }; const { flag, ...y } = o; return { on: true, isNew: false, e: { ...y, t: e.t, sum: e.sum, ...(e.sum !== o.sum ? { sumOld: o.sum || 'празно' } : {}), b: diff(o.b, e.b) } }; });

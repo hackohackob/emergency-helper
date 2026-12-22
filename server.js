@@ -5,7 +5,7 @@ import { dirname, join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
-import { propose } from './ai.js';
+import { propose, ask } from './ai.js';
 import { SEED } from './seed.js';
 import { readSchedule } from './schedule.js';
 
@@ -146,6 +146,8 @@ function sync(dev, m) {
 }
 
 const aiUse = new Map();
+/* колко пъти на час от един телефон и общо на ден, за да не изненада сметката */
+function limit(k, n) { const h = (aiUse.get(k) || []).filter(t => t > Date.now() - (k === 'all' ? 864e5 : 36e5)); if (h.length >= n) throw new Bad(k === 'all' ? 'Днес AI получи твърде много въпроси. Пробвай утре.' : 'Твърде много въпроси към AI. Пробвай след малко.', 429); return () => aiUse.set(k, [...h, Date.now()]); }
 const routes = {
   'POST /api/pin': (dev, m) => {
     const p = one('SELECT * FROM people WHERE id=? AND ed=1 AND gone=0', String(m.id)); if (!p) throw new Bad('Няма такъв редактор', 404);
@@ -169,6 +171,12 @@ const routes = {
     const h = (aiUse.get(dev) || []).filter(t => t > Date.now() - 36e5); if (h.length >= 40) throw new Bad('Твърде много заявки към AI. Пробвай след малко.', 429); aiUse.set(dev, [...h, Date.now()]);
     const text = S(m.text, 8000).trim(); if (!text) throw new Bad('Няма текст'); const d = data(dev);
     return propose({ text, id: String(m.id || ''), section: m.section, entries: d.entries, contacts: d.support.map(x => x.t) });
+  },
+  /* пита всеки с кода на отделението; нищо не се записва */
+  'POST /api/ask': async (dev, m) => {
+    if (!env.ANTHROPIC_API_KEY) throw new Bad('AI още не е включен на сървъра.', 503);
+    const q = S(m.q, 500).trim(); if (q.length < 2) throw new Bad('Напиши въпрос'); const a = limit('q:' + dev, 30), b = limit('all', +env.ASK_PER_DAY || 400); a(); b();
+    const d = data(dev); return ask({ q, entries: d.entries, contacts: d.support, lists: d.lists });
   }
 };
 
