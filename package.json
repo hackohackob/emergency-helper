@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node --test --disable-warning=ExperimentalWarning test/smoke.test.mjs"
   },
   "devDependencies": {
     "@fontsource/sofia-sans": "^5.3.1",

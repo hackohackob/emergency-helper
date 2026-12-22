@@ -1,0 +1,57 @@
+# Всяко качване в main: проверка, после качване на сървъра.
+# Ключът е в Settings, Secrets and variables, Actions, DEPLOY_KEY (прави го deploy/actions-key.sh).
+name: Проверка и качване
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Проверка
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Готовите файлове отговарят на кода
+        run: |
+          npm run build
+          git diff --exit-code --stat || { echo "::error::Пусни npm run build и качи и папка public"; exit 1; }
+      - name: Приложението тръгва и пази данните
+        run: npm test
+
+  deploy:
+    name: Качване на сървъра
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - name: Качване
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then echo "::warning::Няма DEPLOY_KEY, затова не качвам нищо на сървъра"; exit 0; fi
+          umask 077; D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' > "$D/all"
+          field() { sed -n "s/^$1=//p" "$D/all" | head -1; }
+          HOST=$(field HOST); echo "::add-mask::$HOST"
+          sed -n 's/^KNOWN=/server /p' "$D/all" > "$D/known"
+          sed -n '/^-----BEGIN/,/^-----END/p' "$D/all" > "$D/key"
+          ssh -i "$D/key" -p "$(field PORT)" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o ServerAliveInterval=15 -o StrictHostKeyChecking=yes -o HostKeyAlias=server -o UserKnownHostsFile="$D/known" \
+            "$(field USER)@$HOST" "$GITHUB_SHA"

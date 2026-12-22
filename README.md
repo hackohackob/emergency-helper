@@ -48,6 +48,7 @@ node server.js
 
 - **Първи път:** `deploy/setup.sh`. Спира, ако нещо вече съществува, и не променя чужди настройки.
 - **Нова версия:** `ssh СЪРВЪР 'bash ~/emergency-helper/deploy/update.sh'`. Прави копие на базата и връща старата версия, ако новата не тръгне.
+- **Автоматично:** всяко качване в `main` се проверява от GitHub Actions и, ако мине, отива на сървъра (`.github/workflows/deploy.yml`). Ключът се прави веднъж с `ssh СЪРВЪР 'bash ~/emergency-helper/deploy/actions-key.sh' | pbcopy` и се поставя в GitHub като `DEPLOY_KEY`. С него може само да се качи версия от `main`. Спиране: махни реда `emergency-helper-github-actions` от `~/.ssh/authorized_keys`.
 - **Настройки:** `~/emergency-helper/.env`, после `pm2 restart emergency-helper`.
 - **График:** хората и публикуваните месеци се четат от `~/schedule-maker`, ако е на същия сървър (друга папка: `SCHEDULE_DIR`, изключване: `SCHEDULE_DIR=off`). Там нищо не се пише. Кой е редактор и ПИН-ът се пазят тук. Проверка: `node --env-file=.env deploy/link-schedule.mjs`
 - **Забравен код или ПИН:** `cd ~/emergency-helper && node --env-file=.env deploy/new-codes.mjs`
