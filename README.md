@@ -62,4 +62,4 @@ node server.js
 
 ## Промени по вида
 
-Екраните са в `src/design.dc.html`. След промяна: `npm install && npm run build`.
+Екраните са в `src/design.dc.html`. През нощната смяна цветовете се сменят с тъмни от `src/night.js`. След промяна: `npm install && npm run build`.

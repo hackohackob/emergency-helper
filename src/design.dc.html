@@ -55,7 +55,7 @@ textarea,input{font-family:inherit}
 
 <sc-if value="{{ showSigns }}" hint-placeholder-val="{{ true }}">
 <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 14px">
-  <div style="position: relative; background: #0F2438; border-radius: 20px; height: 406px; overflow: hidden; color: #fff; flex-shrink: 0">
+  <div style="position: relative; background: #0F2439; border-radius: 20px; height: 406px; overflow: hidden; color: #fff; flex-shrink: 0">
     <svg width="358" height="406" viewBox="0 0 358 406" fill="none" stroke-width="8" stroke-linejoin="round" aria-hidden="true" style="position: absolute; inset: 0">
       <path d="M92 -10V13Q92 29 108 29H124" stroke="#5B93FF" stroke-dasharray="800" style="animation: flDrawA 0.7s ease-out"></path>
       <path d="M79 -10V71Q79 87 95 87H124" stroke="#FF8A3D" stroke-dasharray="800" style="animation: flDrawA 0.9s ease-out"></path>
@@ -753,7 +753,7 @@ class Component extends DCLogic {
         const nid = k => 'k'+k+Date.now().toString(36); if (!stk) { const o = {}; ['D','N'].filter(k => F.to.includes(k)).forEach(k => { o[k] = [...LS[k],{id:nid(k),t}]; }); return this.setState({lists:{...LS,...o},sh:null}); }
         if (F.g) return setList('stock',[...lr,{id:nid('g'),g:true,t}],{sh:null}); const L = [...lr], a = L.findIndex(x => x.id === F.to); let b = a+1; while (b < L.length && !L[b].g) b++; L.splice(a < 0 ? L.length : b,0,{id:nid('s'),t}); setList('stock',L,{sh:null}); },
       delRow:() => { const old = LS; setList(lk,lr.filter(x => x.id !== F.id),{sh:null}); this.say('Изтрито', st.entries, null, {lists:old}); },
-      isHome:home, isSection:!!sec, sec:sec||{}, isProblems:st.scr==='problems', hasSearch:home||!!sec, searchBg:sec?sec.c:'transparent', ph:sec?sec.ph:API&&!st.ai?'Търси навсякъде':'Търси или попитай',
+      night:shK0==='N', isHome:home, isSection:!!sec, sec:sec||{}, isProblems:st.scr==='problems', hasSearch:home||!!sec, searchBg:sec?sec.c:'transparent', ph:sec?sec.ph:API&&!st.ai?'Търси навсякъде':'Търси или попитай',
       showSigns:home&&!q, isList:!!sec||(home&&!!q), isEdit:st.scr==='edit'&&!!E, isDay:st.scr==='shift'&&shV==='day', isTeam:st.scr==='shift'&&shV==='week', isMine:st.scr==='shift'&&shV==='mine', noMe:!me, isWho:st.scr==='who', isPeople:st.scr==='people', isSched:st.scr==='sched'&&canEdit, isPin:st.scr==='pin'&&(gate||!!who), showNav:st.scr!=='edit'&&!gate,
       pinT:gate?'Код на отделението':who?'Здравей, '+who.t:'', pinD:gate?'Само веднъж на този телефон. Питай старшия на смяната.':'Въведи своя ПИН. Само веднъж, после телефонът остава одобрен.', pinN:st.pin.length+' от '+PINLEN+' цифри', dots:Array.from({length:PINLEN},(x,i) => ({bg:i < st.pin.length?'#0B7A53':'transparent'})),
       keys:['1','2','3','4','5','6','7','8','9','back','0','del'].map(k => k === 'back' ? {t:gate?'':'Назад',l:'Назад',bg:'transparent',fs:'17px',go:() => { if (!gate) this.setState({scr:'who',pinFor:'',pin:''}); }} : k === 'del' ? {t:'Изтрий',l:'Изтрий цифра',bg:'transparent',fs:'17px',go:() => this.setState({pin:st.pin.slice(0,-1)})} : {t:k,l:k,bg:'#fff',fs:'28px',go:() => typed(k)}),

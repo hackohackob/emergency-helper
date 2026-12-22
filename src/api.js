@@ -16,13 +16,16 @@ export const api = window.ED_APP = {
     catch (e) { if (e.code === 401) { this.gate = true; put('data', null); this.queue = []; put('queue', []); } else { this.data = get('data', null); if (!this.data) throw e; this.offline = true; } }
   },
   start() { if (!this.data) return { scr: 'pin', pinFor: '*', entries: [], support: [], team: [], sched: {}, okd: {}, lists: { stock: [], D: [], N: [] }, marks: {} }; const me = this.data.team.some(x => x.id === this.me) ? this.me : ''; return { ...pick(this.data), me }; },
-  attach(c) { this.c = c; this.mark(c.state); this.offer(); setInterval(() => { if (!document.hidden) this.poll(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) this.poll(); }); addEventListener('online', () => this.poll()); if (this.offline) c.say('Няма интернет. Виждаш последното запазено.'); this.flush(); },
+  /* цветът около приложението следва смяната */
+  sky(c) { const n = !!c.renderVals().night; if (n === this.dark) return; this.dark = n; document.documentElement.classList.toggle('night', n); },
+  attach(c) { this.c = c; this.sky(c); setInterval(() => { if (!document.hidden) c.forceUpdate(); }, 60000); this.mark(c.state); this.offer(); setInterval(() => { if (!document.hidden) this.poll(); }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { c.forceUpdate(); this.poll(); } }); addEventListener('online', () => this.poll()); if (this.offline) c.say('Няма интернет. Виждаш последното запазено.'); this.flush(); },
   /* инсталиране: Android и компютър дават бутон, при iPhone става от Споделяне */
   install() { const p = this.ask; if (!p) return; p.prompt(); p.userChoice.then(x => { this.ask = null; this.c.setState({ inst: '' }); if (x.outcome === 'accepted') this.c.say('Инсталирано'); }); },
   offer() { if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return; if (this.ask) this.c?.setState({ inst: 'btn' }); else if (/iPhone|iPad/.test(navigator.userAgent)) this.c?.setState({ inst: 'ios' }); },
   mark(s) { this.E = s.entries; this.C = s.support; this.D = s.sched; this.L0 = s.lists; this.M = s.marks; },
   /* всяка промяна на екрана се праща към сървъра */
   changed(c) {
+    this.sky(c);
     const s = c.state; if (s.me !== this.me) { this.me = s.me; put('me', s.me); }
     if (!this.data) return; const m = {};
     const cmp = (a, b) => { const old = new Map(a.map(x => [x.id, x])), ids = new Set(b.map(x => x.id)); return { put: b.filter(x => old.get(x.id) !== x), del: a.filter(x => !ids.has(x.id)).map(x => x.id) }; };

@@ -71,9 +71,10 @@ const tree = children('', new Set());
 mkdirSync('.build', { recursive: true });
 writeFileSync('.build/app.js', `// генериран файл: промените се правят в src/design.dc.html
 import React from 'react';
-const $h = React.createElement, $F = (...c) => $h(React.Fragment, null, ...c), $K = (key, ...c) => $h(React.Fragment, { key }, ...c);
+import { paint } from '../src/night.js';
+let $N = false; const $h = (t, p, ...c) => React.createElement(t, $N ? paint(p) : p, ...c), $F = (...c) => $h(React.Fragment, null, ...c), $K = (key, ...c) => $h(React.Fragment, { key }, ...c);
 export default function make() {
-  class DCLogic extends React.Component { render() { const v = this.renderVals(); return $F(${tree.join(',\n')}); } }
+  class DCLogic extends React.Component { render() { const v = this.renderVals(); $N = !!v.night; return $F(${tree.join(',\n')}); } }
 ${logic}
   return Component;
 }
@@ -89,6 +90,9 @@ html,body{height:100%;overflow:hidden;background:#EDF2F6;overscroll-behavior:non
 #root{height:var(--vh,100dvh)}
 button,label{-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
+html.night,.night body{background:#0C1724;color-scheme:dark}
+.night textarea,.night input{background:transparent}
+.night ::placeholder{color:#9FB2C5;opacity:1}
 `);
 await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: ['safari15', 'chrome100'], define: { 'process.env.NODE_ENV': '"production"' }, outfile: 'public/app.js', legalComments: 'none' });
 console.log('готово');

@@ -33,3 +33,6 @@ html,body{height:100%;overflow:hidden;background:#EDF2F6;overscroll-behavior:non
 #root{height:var(--vh,100dvh)}
 button,label{-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}
+html.night,.night body{background:#0C1724;color-scheme:dark}
+.night textarea,.night input{background:transparent}
+.night ::placeholder{color:#9FB2C5;opacity:1}
